@@ -93,8 +93,14 @@ const sanitizeNode = (node, doc) => {
 
 export const sanitizeDescriptionHtml = (html) => {
     if (!html || typeof html !== 'string') return '';
+    const failClosed = (raw) =>
+        String(raw)
+            .replace(/<[^>]+>/g, '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
     if (typeof window === 'undefined' || typeof DOMParser === 'undefined') {
-        return html;
+        return failClosed(html);
     }
     try {
         const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -110,7 +116,7 @@ export const sanitizeDescriptionHtml = (html) => {
         }
         return result;
     } catch (_) {
-        return html;
+        return failClosed(html);
     }
 };
 

@@ -589,16 +589,22 @@ class PurchaseRequestController extends Controller
         $attachment = $pr->attachments()->where('uuid', $attachmentUuid)->firstOrFail();
 
         if ($attachment->attachment_type === 'SECURE_LINK') {
-            return redirect()->away($attachment->external_url);
+            $externalUrl = trim((string) $attachment->external_url);
+            if (!preg_match('/^https:\/\//i', $externalUrl)) {
+                return response()->json(['message' => 'Security Error: Only HTTPS external links are permitted.'], 422);
+            }
+            return redirect()->away($externalUrl);
         }
 
         if (!Storage::disk('local')->exists($attachment->storage_path)) {
             abort(404, 'PDF file not found in secure storage.');
         }
 
+        $safeFilename = preg_replace('/[\r\n"\'\\\\]+/', '_', (string) ($attachment->original_filename ?: 'attachment.pdf'));
+
         return response()->file(Storage::disk('local')->path($attachment->storage_path), [
             'Content-Type' => $attachment->mime_type ?: 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . addslashes($attachment->original_filename) . '"',
+            'Content-Disposition' => 'inline; filename="' . $safeFilename . '"',
             'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
             'Pragma' => 'no-cache',
             'Expires' => '0',
