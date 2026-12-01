@@ -23,6 +23,14 @@ class SecurityHeadersMiddleware
 
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        }
+
         return $response;
     }
 }
