@@ -69,8 +69,51 @@ class AuthErrorPageDesignTest extends TestCase
         $this->assertStringContainsString('text/html', (string) $response->headers->get('Content-Type'));
         $response->assertSee('Access Denied');
         $response->assertSee('HTTP 403');
-        $response->assertSee('Forbidden. You do not have the required role');
+        $response->assertSee('Direct browser access to internal API endpoints is restricted.');
         $response->assertSee('Return to Dashboard');
+    }
+
+    public function test_direct_browser_access_to_json_api_endpoints_is_blocked_even_for_super_admin(): void
+    {
+        $office = Office::create([
+            'name' => 'OPPMO',
+            'code' => 'PMO',
+        ]);
+
+        /** @var User $superAdmin */
+        $superAdmin = User::factory()->create([
+            'role' => 'super_admin',
+            'office_id' => $office->id,
+            'is_active' => true,
+        ]);
+
+        // Direct browser address-bar visit to /api/dashboard -> 403 Access Denied HTML (no JSON leaked)
+        $browserRes = $this->actingAs($superAdmin)
+            ->withHeaders([
+                'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Sec-Fetch-Mode' => 'navigate',
+            ])
+            ->get('/api/dashboard');
+
+        $browserRes->assertStatus(403);
+        $this->assertStringContainsString('text/html', (string) $browserRes->headers->get('Content-Type'));
+        $browserRes->assertSee('Access Denied');
+        $browserRes->assertSee('Direct browser access to internal API endpoints is restricted.');
+        $browserRes->assertDontSee('"recent_ppmps"');
+
+        // Normal React/Axios AJAX call to /api/dashboard -> 200 OK JSON
+        $this->actingAs($superAdmin)
+            ->getJson('/api/dashboard')
+            ->assertOk()
+            ->assertJsonStructure(['role', 'metrics']);
+
+        // Direct browser visit to public JSON endpoint /api/public-offices -> 403 HTML
+        $this->withHeaders([
+            'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        ])->get('/api/public-offices')->assertStatus(403);
+
+        // Normal AJAX call to /api/public-offices -> 200 OK JSON
+        $this->getJson('/api/public-offices')->assertOk();
     }
 
     public function test_unauthorized_api_json_request_still_returns_403_json(): void
