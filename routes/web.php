@@ -179,6 +179,8 @@ Route::prefix('api')->group(function () {
         Route::post('/ppmps/{uuid}/app-data', [PpmpController::class, 'saveAppData']);
         Route::get('/admin/ready-to-print', [PpmpController::class, 'readyToPrintList']);
         Route::post('/admin/ready-to-print/batch-details', [PpmpController::class, 'readyToPrintBatchDetails']);
+        Route::post('/admin/reports/export-app-excel', [PpmpController::class, 'exportAppMphilgepsExcel'])
+            ->middleware(['role:admin,super_admin', 'throttle:25,1,app_excel_export']);
 
         Route::get('/super-admin/security-threats', [\App\Http\Controllers\Api\SecurityThreatController::class, 'index']);
         Route::patch('/super-admin/security-threats/{id}/resolve', [\App\Http\Controllers\Api\SecurityThreatController::class, 'resolve']);

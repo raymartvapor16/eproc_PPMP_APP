@@ -11,10 +11,12 @@ import {
     Eye,
     Search,
     RotateCcw,
+    Loader2,
 } from 'lucide-react';
 import { StatusBadge, formatCurrency, formatDate } from '../UI/StatusBadge';
 import { getStandardFiscalYears } from '../../utils/fiscalYears';
 import { AdminBulkPrintExportView } from './AdminBulkPrintExportView';
+import { ppmpService } from '../../services/api';
 
 export const AdminReportsView = ({ recentPpmps, offices, onSelectPpmp, user, data }) => {
     const resolvedPpmps = recentPpmps || data?.recent_ppmps || [];
@@ -24,6 +26,7 @@ export const AdminReportsView = ({ recentPpmps, offices, onSelectPpmp, user, dat
     const [selectedOffice, setSelectedOffice] = useState('');
     const [selectedStatus, setSelectedStatus] = useState('');
     const [searchTerm, setSearchTerm] = useState('');
+    const [exportingAppExcel, setExportingAppExcel] = useState(false);
 
     const reportYearOptions = useMemo(() => {
         return getStandardFiscalYears([selectedYear, ...resolvedPpmps.map((p) => p.fiscal_year)]);
@@ -78,6 +81,50 @@ export const AdminReportsView = ({ recentPpmps, offices, onSelectPpmp, user, dat
 
         const dateStr = new Date().toISOString().slice(0, 10);
         XLSX.writeFile(workbook, `PPMP_Consolidated_Report_${dateStr}.xlsx`);
+    };
+
+    const exportAppMphilgepsExcel = async () => {
+        if (exportingAppExcel || filteredReports.length === 0) return;
+        setExportingAppExcel(true);
+        try {
+            const payload = {
+                uuids: filteredReports.map((p) => p.uuid).filter(Boolean),
+                fiscal_year: selectedYear || undefined,
+                office_id: selectedOffice ? Number(selectedOffice) : undefined,
+                status: selectedStatus || undefined,
+                search: searchTerm.trim() || undefined,
+            };
+            const res = await ppmpService.exportAppMphilgepsExcel(payload);
+            const disposition = res.headers?.['content-disposition'] || '';
+            const match = disposition.match(/filename="?([^"]+)"?/i);
+            const filename = match?.[1] || `${selectedYear || 'ALL'}_APP_MPHILGEPS_${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+            const blob = new Blob([res.data], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            let msg = 'Failed to export mPhilGEPS APP Excel report.';
+            if (err?.response?.data instanceof Blob) {
+                try {
+                    const txt = await err.response.data.text();
+                    const parsed = JSON.parse(txt);
+                    if (parsed?.message) msg = parsed.message;
+                } catch (_) {}
+            } else if (err?.response?.data?.message) {
+                msg = err.response.data.message;
+            }
+            alert(msg);
+        } finally {
+            setExportingAppExcel(false);
+        }
     };
 
     const handlePrint = () => {
@@ -150,12 +197,23 @@ export const AdminReportsView = ({ recentPpmps, offices, onSelectPpmp, user, dat
 
                     <button
                         type="button"
+                        onClick={exportAppMphilgepsExcel}
+                        disabled={filteredReports.length === 0 || exportingAppExcel}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-xs disabled:opacity-50 cursor-pointer"
+                        title="Export official mPhilGEPS APP Excel format preserving all template sheets, styles, and formulas"
+                    >
+                        {exportingAppExcel ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+                        {exportingAppExcel ? 'Generating APP...' : 'Export APP Excel (mPhilGEPS)'}
+                    </button>
+
+                    <button
+                        type="button"
                         onClick={exportToExcel}
                         disabled={filteredReports.length === 0}
                         className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition shadow-xs disabled:opacity-50 cursor-pointer"
                     >
                         <Download className="w-4 h-4" />
-                        Export to Excel (.xlsx)
+                        Export Summary (.xlsx)
                     </button>
                 </div>
             </div>

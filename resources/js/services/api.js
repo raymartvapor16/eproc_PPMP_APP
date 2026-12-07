@@ -246,6 +246,9 @@ export const ppmpService = {
     updateStatus: (uuid, data) => api.put(`/ppmps/${uuid}/status`, data),
     getAdminReadyToPrint: () => api.get('/admin/ready-to-print'),
     getAdminReadyToPrintBatch: (uuids) => api.post('/admin/ready-to-print/batch-details', { uuids }),
+    exportAppMphilgepsExcel: (payload = {}) => api.post('/admin/reports/export-app-excel', payload, {
+        responseType: 'blob',
+    }),
 
     getCellComments: (uuid) => api.get(`/ppmps/${uuid}/cell-comments`),
     addCellComment: (uuid, data) => api.post(`/ppmps/${uuid}/cell-comments`, data),

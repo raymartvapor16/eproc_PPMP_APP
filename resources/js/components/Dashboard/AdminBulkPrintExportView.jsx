@@ -98,6 +98,8 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
     const [perPage, setPerPage] = useState(20);
 
     const [selectedKeys, setSelectedKeys] = useState(() => new Set());
+    const [exportMenuOpen, setExportMenuOpen] = useState(false);
+    const exportMenuRef = useRef(null);
 
     const fullPpmpCacheRef = useRef(new Map());
 
@@ -135,6 +137,24 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
         document.addEventListener('mousedown', onDocClick);
         return () => document.removeEventListener('mousedown', onDocClick);
     }, [officeDropdownOpen]);
+
+    useEffect(() => {
+        if (!exportMenuOpen) return;
+        const onDocClick = (e) => {
+            if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+                setExportMenuOpen(false);
+            }
+        };
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') setExportMenuOpen(false);
+        };
+        document.addEventListener('mousedown', onDocClick);
+        document.addEventListener('keydown', onKeyDown);
+        return () => {
+            document.removeEventListener('mousedown', onDocClick);
+            document.removeEventListener('keydown', onKeyDown);
+        };
+    }, [exportMenuOpen]);
 
     const filteredOffices = useMemo(() => {
         const q = officeSearch.trim().toLowerCase();
@@ -250,8 +270,10 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
     const allFilteredSelected = filteredDocs.length > 0 && selectedFilteredDocs.length === filteredDocs.length;
 
     const targetDocs = selectedFilteredDocs.length > 0 ? selectedFilteredDocs : filteredDocs;
-    const targetPpmpCount = targetDocs.filter((d) => d.docType === 'PPMP').length;
-    const targetAppCount = targetDocs.filter((d) => d.docType === 'APP').length;
+    const targetPpmpDocs = useMemo(() => targetDocs.filter((d) => d.docType === 'PPMP'), [targetDocs]);
+    const targetAppDocs = useMemo(() => targetDocs.filter((d) => d.docType === 'APP'), [targetDocs]);
+    const targetPpmpCount = targetPpmpDocs.length;
+    const targetAppCount = targetAppDocs.length;
 
     const toggleRow = (key) => {
         setSelectedKeys((prev) => {
@@ -348,27 +370,41 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
     };
 
     const handleBulkAction = async (mode) => {
+        setExportMenuOpen(false);
+        const docsToProcess =
+            mode === 'merge_ppmp_pdf'
+                ? targetPpmpDocs
+                : mode === 'merge_app_pdf'
+                ? targetAppDocs
+                : targetDocs;
 
-        if (bulkProgress || targetDocs.length === 0) return;
+        if (bulkProgress || docsToProcess.length === 0) return;
 
         cancelRef.current = false;
         setFeedback(null);
         setBulkProgress({
             mode,
             current: 0,
-            total: targetDocs.length,
+            total: docsToProcess.length,
             label: 'Preparing documents...',
         });
 
         try {
-            const loaded = await ensureFullPpmpsLoaded(targetDocs);
+            const loaded = await ensureFullPpmpsLoaded(docsToProcess);
             if (!loaded || cancelRef.current) {
                 setBulkProgress(null);
                 setStagingDoc(null);
                 return;
             }
 
-            if (mode === 'merge_pdf') {
+            const today = new Date().toISOString().slice(0, 10);
+            const officeTag = officeFilter
+                ? `_${offices.find((o) => String(o.id) === officeFilter)?.code || 'OFFICE'}`
+                : '';
+            const fyTag = fiscalYearFilter ? `_CY${fiscalYearFilter}` : '';
+            const catTag = categoryFilter === 'infra' ? '_INFRA' : categoryFilter === 'goods_consulting' ? '_GOODS' : '';
+
+            if (mode === 'merge_pdf' || mode === 'merge_ppmp_pdf' || mode === 'merge_app_pdf') {
                 const session = createBulkPdfSession({
                     orientation: 'landscape',
                     format: 'legal',
@@ -376,16 +412,16 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
                 });
 
                 let processed = 0;
-                for (let i = 0; i < targetDocs.length; i++) {
+                for (let i = 0; i < docsToProcess.length; i++) {
                     if (cancelRef.current) break;
-                    const doc = targetDocs[i];
+                    const doc = docsToProcess[i];
                     const fullPpmp = fullPpmpCacheRef.current.get(doc.ppmpUuid);
                     if (!fullPpmp) continue;
 
                     setBulkProgress({
                         mode,
                         current: i + 1,
-                        total: targetDocs.length,
+                        total: docsToProcess.length,
                         label: `Merging ${doc.docLabel} — ${doc.trackingNumber}`,
                     });
 
@@ -399,29 +435,38 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
                 }
 
                 if (!cancelRef.current && processed > 0) {
-                    const today = new Date().toISOString().slice(0, 10);
-                    const officeTag = officeFilter
-                        ? `_${offices.find((o) => String(o.id) === officeFilter)?.code || 'OFFICE'}`
-                        : '';
-                    const typeTag = docTypeFilter !== 'ALL' ? `_${docTypeFilter}` : '_PPMP_APP';
-                    session.save(sanitizePdfFilename(`Bulk${typeTag}${officeTag}_${today}.pdf`));
+                    const typeTag =
+                        mode === 'merge_ppmp_pdf'
+                            ? '_ALL_PPMP'
+                            : mode === 'merge_app_pdf'
+                            ? '_ALL_APP'
+                            : docTypeFilter !== 'ALL'
+                            ? `_${docTypeFilter}`
+                            : '_PPMP_APP';
+                    const docKindLabel =
+                        mode === 'merge_ppmp_pdf'
+                            ? 'PPMP'
+                            : mode === 'merge_app_pdf'
+                            ? 'APP'
+                            : 'document';
+                    session.save(sanitizePdfFilename(`Bulk${typeTag}${officeTag}${fyTag}${catTag}_${today}.pdf`));
                     setFeedback({
                         type: 'success',
-                        text: `Merged PDF downloaded successfully (${processed} document${processed === 1 ? '' : 's'}, ${session.getPageCount()} page${session.getPageCount() === 1 ? '' : 's'}).`,
+                        text: `Merged ${docKindLabel} PDF downloaded successfully (${processed} ${docKindLabel}${processed === 1 ? '' : 's'}, ${session.getPageCount()} page${session.getPageCount() === 1 ? '' : 's'}).`,
                     });
                 }
             } else if (mode === 'separate_pdf') {
                 let processed = 0;
-                for (let i = 0; i < targetDocs.length; i++) {
+                for (let i = 0; i < docsToProcess.length; i++) {
                     if (cancelRef.current) break;
-                    const doc = targetDocs[i];
+                    const doc = docsToProcess[i];
                     const fullPpmp = fullPpmpCacheRef.current.get(doc.ppmpUuid);
                     if (!fullPpmp) continue;
 
                     setBulkProgress({
                         mode,
                         current: i + 1,
-                        total: targetDocs.length,
+                        total: docsToProcess.length,
                         label: `Downloading ${doc.docLabel} — ${doc.trackingNumber}`,
                     });
 
@@ -448,16 +493,16 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
                 }
             } else if (mode === 'print_all') {
                 const htmlSections = [];
-                for (let i = 0; i < targetDocs.length; i++) {
+                for (let i = 0; i < docsToProcess.length; i++) {
                     if (cancelRef.current) break;
-                    const doc = targetDocs[i];
+                    const doc = docsToProcess[i];
                     const fullPpmp = fullPpmpCacheRef.current.get(doc.ppmpUuid);
                     if (!fullPpmp) continue;
 
                     setBulkProgress({
                         mode,
                         current: i + 1,
-                        total: targetDocs.length,
+                        total: docsToProcess.length,
                         label: `Preparing print sheet for ${doc.docLabel} — ${doc.trackingNumber}`,
                     });
 
@@ -520,39 +565,170 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative" ref={exportMenuRef}>
                         <button
                             type="button"
                             disabled={loading || !!bulkProgress || targetDocs.length === 0}
-                            onClick={() => handleBulkAction('merge_pdf')}
-                            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                            title="Combine all selected (or filtered) PPMP & APP documents into one single PDF file"
+                            onClick={() => setExportMenuOpen((prev) => !prev)}
+                            className="inline-flex items-center justify-between gap-3 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-w-[215px]"
+                            aria-haspopup="menu"
+                            aria-expanded={exportMenuOpen}
                         >
-                            <FileStack className="w-4 h-4" />
-                            <span>Merge PDF ({targetDocs.length})</span>
+                            <span className="inline-flex items-center gap-2">
+                                <Download className="w-4 h-4" />
+                                <span>Export / Print ({targetDocs.length})</span>
+                            </span>
+                            <ChevronDown
+                                className={`w-4 h-4 transition-transform duration-150 ${exportMenuOpen ? 'rotate-180' : ''}`}
+                            />
                         </button>
 
-                        <button
-                            type="button"
-                            disabled={loading || !!bulkProgress || targetDocs.length === 0}
-                            onClick={() => handleBulkAction('separate_pdf')}
-                            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                            title="Download each selected (or filtered) PPMP & APP as its own separate PDF file"
-                        >
-                            <Files className="w-4 h-4" />
-                            <span>Separate PDFs ({targetDocs.length})</span>
-                        </button>
+                        {exportMenuOpen && (
+                            <div
+                                role="menu"
+                                className="absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-slate-200 shadow-2xl z-50 overflow-hidden"
+                            >
+                                <div className="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+                                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                        Bulk PDF &amp; Print Actions
+                                    </div>
+                                    <div className="text-[11px] font-semibold text-slate-700 mt-0.5 truncate">
+                                        {selectedFilteredDocs.length > 0 ? 'Checked Selection' : 'All Filtered'}
+                                        {selectedOfficeLabel ? ` • ${selectedOfficeLabel}` : ''}
+                                        {fiscalYearFilter ? ` • CY ${fiscalYearFilter}` : ''}
+                                    </div>
+                                </div>
 
-                        <button
-                            type="button"
-                            disabled={loading || !!bulkProgress || targetDocs.length === 0}
-                            onClick={() => handleBulkAction('print_all')}
-                            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                            title="Print all selected (or filtered) PPMP & APP documents in one print job"
-                        >
-                            <Printer className="w-4 h-4" />
-                            <span>Print All ({targetDocs.length})</span>
-                        </button>
+                                <div className="p-1.5 space-y-1">
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={targetPpmpCount === 0}
+                                        onClick={() => handleBulkAction('merge_ppmp_pdf')}
+                                        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left hover:bg-blue-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group"
+                                    >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                            <span className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition">
+                                                <FileText className="w-4 h-4" />
+                                            </span>
+                                            <span className="min-w-0">
+                                                <span className="block text-xs font-extrabold text-slate-900">
+                                                    PDF All PPMP
+                                                </span>
+                                                <span className="block text-[10px] font-medium text-slate-500 truncate">
+                                                    Merge filtered PPMPs into one PDF
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 shrink-0">
+                                            {targetPpmpCount}
+                                        </span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={targetAppCount === 0}
+                                        onClick={() => handleBulkAction('merge_app_pdf')}
+                                        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left hover:bg-indigo-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group"
+                                    >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                            <span className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+                                                <FileSpreadsheet className="w-4 h-4" />
+                                            </span>
+                                            <span className="min-w-0">
+                                                <span className="block text-xs font-extrabold text-slate-900">
+                                                    PDF All APP
+                                                </span>
+                                                <span className="block text-[10px] font-medium text-slate-500 truncate">
+                                                    Merge filtered APPs into one PDF
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 shrink-0">
+                                            {targetAppCount}
+                                        </span>
+                                    </button>
+
+                                    <div className="my-1 border-t border-slate-100" />
+
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={targetDocs.length === 0}
+                                        onClick={() => handleBulkAction('merge_pdf')}
+                                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left hover:bg-slate-100 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group"
+                                    >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                            <span className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center shrink-0 group-hover:bg-sky-600 group-hover:text-white transition">
+                                                <FileStack className="w-4 h-4" />
+                                            </span>
+                                            <span className="min-w-0">
+                                                <span className="block text-xs font-bold text-slate-800">
+                                                    Merge All Docs (PPMP &amp; APP)
+                                                </span>
+                                                <span className="block text-[10px] font-medium text-slate-500 truncate">
+                                                    Combine all filtered docs into 1 PDF
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-700 shrink-0">
+                                            {targetDocs.length}
+                                        </span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={targetDocs.length === 0}
+                                        onClick={() => handleBulkAction('separate_pdf')}
+                                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left hover:bg-violet-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group"
+                                    >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                            <span className="w-8 h-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center shrink-0 group-hover:bg-violet-600 group-hover:text-white transition">
+                                                <Files className="w-4 h-4" />
+                                            </span>
+                                            <span className="min-w-0">
+                                                <span className="block text-xs font-bold text-slate-800">
+                                                    Download Separate PDFs
+                                                </span>
+                                                <span className="block text-[10px] font-medium text-slate-500 truncate">
+                                                    Save each document as its own PDF
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-violet-100 text-violet-800 shrink-0">
+                                            {targetDocs.length}
+                                        </span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        role="menuitem"
+                                        disabled={targetDocs.length === 0}
+                                        onClick={() => handleBulkAction('print_all')}
+                                        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left hover:bg-emerald-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed group"
+                                    >
+                                        <span className="flex items-center gap-2.5 min-w-0">
+                                            <span className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                                                <Printer className="w-4 h-4" />
+                                            </span>
+                                            <span className="min-w-0">
+                                                <span className="block text-xs font-bold text-slate-800">
+                                                    Print All Documents
+                                                </span>
+                                                <span className="block text-[10px] font-medium text-slate-500 truncate">
+                                                    Print all filtered docs in one job
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 shrink-0">
+                                            {targetDocs.length}
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -988,7 +1164,11 @@ export const AdminBulkPrintExportView = ({ user, onSelectPpmp }) => {
                             </div>
                             <div className="min-w-0">
                                 <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide">
-                                    {bulkProgress.mode === 'merge_pdf'
+                                    {bulkProgress.mode === 'merge_ppmp_pdf'
+                                        ? 'Merging All PPMP PDFs'
+                                        : bulkProgress.mode === 'merge_app_pdf'
+                                        ? 'Merging All APP PDFs'
+                                        : bulkProgress.mode === 'merge_pdf'
                                         ? 'Merging Official PDFs'
                                         : bulkProgress.mode === 'separate_pdf'
                                         ? 'Downloading Separate PDFs'

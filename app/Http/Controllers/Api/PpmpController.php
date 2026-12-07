@@ -1999,4 +1999,104 @@ class PpmpController extends Controller
             'default_signatories' => $defaultSignatories,
         ]);
     }
+
+    public function exportAppMphilgepsExcel(Request $request, \App\Services\AppMphilgepsExcelExporter $exporter): \Symfony\Component\HttpFoundation\BinaryFileResponse|JsonResponse
+    {
+        $user = $request->user();
+        if (!$user || !$user->isAdmin()) {
+            return response()->json(['message' => 'Unauthorized. Admin or Super Admin access required.'], 403);
+        }
+
+        $validated = $request->validate([
+            'uuids' => 'nullable|array|max:500',
+            'uuids.*' => 'string|max:64',
+            'fiscal_year' => 'nullable|string|max:16',
+            'office_id' => 'nullable|integer|min:1',
+            'status' => 'nullable|string|max:50',
+            'plan_type' => 'nullable|string|max:30',
+            'search' => 'nullable|string|max:120',
+            'ready_only' => 'nullable|boolean',
+        ]);
+
+        $query = Ppmp::with(['office', 'accountCode', 'items' => function ($q) {
+            $q->orderBy('id');
+        }])->orderBy('fiscal_year', 'desc')->orderBy('id', 'asc');
+
+        if (!empty($validated['uuids'])) {
+            $query->whereIn('uuid', $validated['uuids']);
+        }
+        if (!empty($validated['ready_only'])) {
+            $query->where('status', 'READY_TO_PRINT');
+        } elseif (!empty($validated['status'])) {
+            $query->where('status', $validated['status']);
+        }
+        if (!empty($validated['fiscal_year'])) {
+            $query->where('fiscal_year', $validated['fiscal_year']);
+        }
+        if (!empty($validated['office_id'])) {
+            $query->where('office_id', (int) $validated['office_id']);
+        }
+        if (!empty($validated['plan_type'])) {
+            $query->where('plan_type', strtoupper($validated['plan_type']));
+        }
+        if (!empty($validated['search'])) {
+            $search = trim($validated['search']);
+            $query->where(function ($q) use ($search) {
+                $q->where('tracking_number', 'like', "%{$search}%")
+                    ->orWhere('ppmp_number', 'like', "%{$search}%")
+                    ->orWhere('title', 'like', "%{$search}%")
+                    ->orWhere('account_code', 'like', "%{$search}%")
+                    ->orWhereHas('office', function ($oq) use ($search) {
+                        $oq->where('name', 'like', "%{$search}%")
+                            ->orWhere('code', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $ppmps = $query->limit(500)->get();
+        if ($ppmps->isEmpty()) {
+            return response()->json([
+                'message' => 'No matching APP / PPMP records found to export.',
+            ], 422);
+        }
+
+        $resolvedYear = $validated['fiscal_year']
+            ?? ($ppmps->pluck('fiscal_year')->filter()->unique()->count() === 1
+                ? (string) $ppmps->first()->fiscal_year
+                : null);
+
+        $resolvedPlanType = $validated['plan_type']
+            ?? ($ppmps->pluck('plan_type')->filter()->unique()->count() === 1
+                ? (string) $ppmps->first()->plan_type
+                : null);
+
+        $result = $exporter->export($ppmps, $resolvedYear, $resolvedPlanType);
+
+        AuditLog::log(
+            'APP_MPHILGEPS_EXCEL_EXPORTED',
+            'ppmps',
+            null,
+            null,
+            [
+                'ppmp_count' => $result['ppmp_count'],
+                'row_count' => $result['row_count'],
+                'fiscal_year' => $resolvedYear,
+                'plan_type' => $resolvedPlanType,
+                'office_id' => $validated['office_id'] ?? null,
+                'status' => !empty($validated['ready_only']) ? 'READY_TO_PRINT' : ($validated['status'] ?? null),
+            ],
+            $user->id
+        );
+
+        $yearPrefix = $resolvedYear ? preg_replace('/[^0-9A-Za-z_-]/', '', $resolvedYear) : 'ALL_YEARS';
+        $planSegment = $resolvedPlanType ? '_' . preg_replace('/[^0-9A-Za-z_-]/', '', strtoupper($resolvedPlanType)) : '';
+        $filename = "{$yearPrefix}{$planSegment}_APP_MPHILGEPS_" . now()->format('Y-m-d') . '.xlsx';
+
+        return response()->download($result['path'], $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0, private',
+            'Pragma' => 'no-cache',
+            'X-Content-Type-Options' => 'nosniff',
+        ])->deleteFileAfterSend(true);
+    }
 }
