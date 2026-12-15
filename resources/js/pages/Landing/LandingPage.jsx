@@ -263,7 +263,7 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                 if (sysRes.data && sysRes.data.length > 0) {
                     setSystems(sysRes.data);
                 }
-            } catch (_) {}
+            } catch (_) { }
         };
         window.addEventListener('portal-systems:updated', handleSystemsUpdated);
         return () => window.removeEventListener('portal-systems:updated', handleSystemsUpdated);
@@ -332,11 +332,10 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
         <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-amber-500 selection:text-slate-950">
 
             <header
-                className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-                    scrolled
+                className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled
                         ? 'bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80 shadow-lg shadow-black/40 py-2.5'
                         : 'bg-gradient-to-b from-slate-950/90 to-transparent py-4'
-                }`}
+                    }`}
             >
                 <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-3 xl:grid xl:grid-cols-[1fr_auto_1fr]">
 
@@ -360,7 +359,7 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                         </div>
                         <div className="leading-tight">
                             <div className="text-xs sm:text-sm font-black tracking-wide uppercase text-white flex items-center gap-1.5 transition-colors duration-300 group-hover:text-amber-300">
-                                <span>OPPMO</span>
+                                <span>BAC • OPPMO</span>
                                 <span className="text-[9px] sm:text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.2 rounded font-bold border border-amber-500/30">
                                     PORTAL
                                 </span>
@@ -378,11 +377,10 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                                 <button
                                     key={tab.id}
                                     onClick={() => scrollTo(tab.id)}
-                                    className={`relative px-3 2xl:px-4 py-1.5 rounded-xl text-[11px] 2xl:text-xs font-bold transition-all duration-300 flex items-center gap-1.5 whitespace-nowrap shrink-0 group cursor-pointer ${
-                                        isActive
+                                    className={`relative px-3 2xl:px-4 py-1.5 rounded-xl text-[11px] 2xl:text-xs font-bold transition-all duration-300 flex items-center gap-1.5 whitespace-nowrap shrink-0 group cursor-pointer ${isActive
                                             ? 'bg-gradient-to-r from-amber-500/25 via-blue-500/15 to-amber-500/25 text-amber-300 border border-amber-400/40 shadow-md shadow-amber-500/15'
                                             : 'text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent'
-                                    }`}
+                                        }`}
                                 >
                                     <span className="tracking-wide uppercase font-semibold whitespace-nowrap">{tab.label}</span>
 
@@ -423,11 +421,10 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                                 <button
                                     key={tab.id}
                                     onClick={() => scrollTo(tab.id)}
-                                    className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
-                                        isActive
+                                    className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${isActive
                                             ? 'bg-amber-400 text-slate-950 shadow-xs'
                                             : 'bg-slate-900 text-slate-300 hover:text-white border border-slate-800'
-                                    }`}
+                                        }`}
                                 >
                                     <span className="uppercase whitespace-nowrap">{tab.label}</span>
                                     {isActive && (
@@ -479,7 +476,7 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
 
                     <div className="lively-hero-badge inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900/90 border border-amber-500/40 text-amber-300 text-xs font-bold uppercase tracking-wider shadow-lg shadow-amber-500/10 mb-6 backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-amber-400 hover:bg-slate-900 cursor-default">
                         <span className="w-2 h-2 rounded-full bg-amber-400" />
-                        <span className="text-slate-200">Republic of the Philippines • Province of Davao del Sur</span>
+                        <span className="text-slate-200">Republic of the Philippines • Province of Davao del Sur • Bids and Awards Committee (BAC)</span>
                     </div>
 
                     <h1 className="lively-hero-title text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white max-w-5xl mx-auto leading-[1.15]">
@@ -489,8 +486,12 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                         </span>
                     </h1>
 
-                    <p className="lively-hero-subtitle text-base sm:text-lg text-slate-300 max-w-3xl mx-auto mt-6 leading-relaxed">
-                        Integrated Digital Procurement Governance, Automated PPMP/APP Workflow Lifecycle, and Real-Time Project Implementation Monitoring for the Provincial Government.
+                    <div className="mt-3 text-sm sm:text-base font-extrabold uppercase tracking-[0.18em] text-amber-300/95 drop-shadow-xs">
+                        Bids and Awards Committee (BAC) • E-Procurement Portal
+                    </div>
+
+                    <p className="lively-hero-subtitle text-base sm:text-lg text-slate-300 max-w-3xl mx-auto mt-4 leading-relaxed">
+                        Integrated Digital Procurement Governance for the Bids and Awards Committee (BAC) and OPPMO — featuring Automated PPMP/APP Workflow Lifecycle and Real-Time Project Implementation Monitoring for the Provincial Government.
                     </p>
 
                     <div className="lively-hero-cta mt-9 flex flex-wrap items-center justify-center gap-4">
@@ -710,17 +711,16 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                                     <div key={sys.id} className={`${staggerClass} h-full`}>
                                         <div className={`${floatClass} h-full`}>
                                             <div
-                                                className={`group relative bg-slate-900/80 hover:bg-slate-900/95 rounded-2xl p-6 border transition-all duration-500 ease-out flex flex-col justify-between overflow-hidden h-full ${
-                                                    isInactive
+                                                className={`group relative bg-slate-900/80 hover:bg-slate-900/95 rounded-2xl p-6 border transition-all duration-500 ease-out flex flex-col justify-between overflow-hidden h-full ${isInactive
                                                         ? 'border-slate-700/80 hover:border-amber-500/40 opacity-90'
                                                         : isEmerald
-                                                        ? 'border-emerald-500/30 hover:border-emerald-400 hover:shadow-2xl hover:shadow-emerald-500/15 hover:-translate-y-2 hover:scale-[1.02]'
-                                                        : isAmber
-                                                        ? 'border-amber-500/30 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-500/15 hover:-translate-y-2 hover:scale-[1.02]'
-                                                        : isPurple
-                                                        ? 'border-purple-500/30 hover:border-purple-400 hover:shadow-2xl hover:shadow-purple-500/15 hover:-translate-y-2 hover:scale-[1.02]'
-                                                        : 'border-blue-500/30 hover:border-blue-400 hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-2 hover:scale-[1.02]'
-                                                }`}
+                                                            ? 'border-emerald-500/30 hover:border-emerald-400 hover:shadow-2xl hover:shadow-emerald-500/15 hover:-translate-y-2 hover:scale-[1.02]'
+                                                            : isAmber
+                                                                ? 'border-amber-500/30 hover:border-amber-400 hover:shadow-2xl hover:shadow-amber-500/15 hover:-translate-y-2 hover:scale-[1.02]'
+                                                                : isPurple
+                                                                    ? 'border-purple-500/30 hover:border-purple-400 hover:shadow-2xl hover:shadow-purple-500/15 hover:-translate-y-2 hover:scale-[1.02]'
+                                                                    : 'border-blue-500/30 hover:border-blue-400 hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-2 hover:scale-[1.02]'
+                                                    }`}
                                             >
 
                                                 {!isInactive && (
@@ -731,34 +731,32 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
 
                                                     <div className="flex items-start justify-between gap-3 mb-5">
                                                         <div
-                                                            className={`p-3 rounded-xl border transition-all duration-300 shadow-inner ${
-                                                                isInactive
+                                                            className={`p-3 rounded-xl border transition-all duration-300 shadow-inner ${isInactive
                                                                     ? 'bg-slate-800/80 border-slate-700 text-slate-400'
                                                                     : isEmerald
-                                                                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-emerald-500/25'
-                                                                    : isAmber
-                                                                    ? 'bg-amber-500/15 border-amber-500/30 text-amber-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-amber-500/25'
-                                                                    : isPurple
-                                                                    ? 'bg-purple-500/15 border-purple-500/30 text-purple-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-purple-500/25'
-                                                                    : 'bg-blue-500/15 border-blue-500/30 text-blue-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-blue-500/25'
-                                                            }`}
+                                                                        ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-emerald-500/25'
+                                                                        : isAmber
+                                                                            ? 'bg-amber-500/15 border-amber-500/30 text-amber-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-amber-500/25'
+                                                                            : isPurple
+                                                                                ? 'bg-purple-500/15 border-purple-500/30 text-purple-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-purple-500/25'
+                                                                                : 'bg-blue-500/15 border-blue-500/30 text-blue-400 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-blue-500/25'
+                                                                }`}
                                                         >
                                                             {getSystemIcon(sys.icon, sys.color)}
                                                         </div>
 
                                                         <div className="flex flex-col items-end gap-1.5 font-mono">
                                                             <span
-                                                                className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border transition-all duration-300 shadow-xs ${
-                                                                    isInactive
+                                                                className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider border transition-all duration-300 shadow-xs ${isInactive
                                                                         ? 'bg-slate-800 text-slate-400 border-slate-700'
                                                                         : isEmerald
-                                                                        ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 group-hover:border-emerald-400/60'
-                                                                        : isAmber
-                                                                        ? 'bg-amber-500/10 text-amber-300 border-amber-500/30 group-hover:border-amber-400/60'
-                                                                        : isPurple
-                                                                        ? 'bg-purple-500/10 text-purple-300 border-purple-500/30 group-hover:border-purple-400/60'
-                                                                        : 'bg-blue-500/10 text-blue-300 border-blue-500/30 group-hover:border-blue-400/60'
-                                                                }`}
+                                                                            ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30 group-hover:border-emerald-400/60'
+                                                                            : isAmber
+                                                                                ? 'bg-amber-500/10 text-amber-300 border-amber-500/30 group-hover:border-amber-400/60'
+                                                                                : isPurple
+                                                                                    ? 'bg-purple-500/10 text-purple-300 border-purple-500/30 group-hover:border-purple-400/60'
+                                                                                    : 'bg-blue-500/10 text-blue-300 border-blue-500/30 group-hover:border-blue-400/60'
+                                                                    }`}
                                                             >
                                                                 {sys.badge || 'Portal System'}
                                                             </span>
@@ -794,15 +792,14 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                                                     ) : (
                                                         <button
                                                             onClick={() => handleSystemClick(sys)}
-                                                            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-md hover:scale-[1.02] hover:brightness-110 active:scale-95 ${
-                                                                isEmerald
+                                                            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-md hover:scale-[1.02] hover:brightness-110 active:scale-95 ${isEmerald
                                                                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20 hover:shadow-emerald-500/30'
                                                                     : isAmber
-                                                                    ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20 hover:shadow-amber-500/30'
-                                                                    : isPurple
-                                                                    ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-600/20 hover:shadow-purple-500/30'
-                                                                    : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/20 hover:shadow-blue-500/30'
-                                                            }`}
+                                                                        ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-amber-500/20 hover:shadow-amber-500/30'
+                                                                        : isPurple
+                                                                            ? 'bg-purple-600 hover:bg-purple-500 text-white shadow-purple-600/20 hover:shadow-purple-500/30'
+                                                                            : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-600/20 hover:shadow-blue-500/30'
+                                                                }`}
                                                         >
                                                             <span>Launch System</span>
                                                             {isExternalLink(sys.link_url, sys.is_external) ? (
@@ -1143,11 +1140,10 @@ export const LandingPage = ({ onLaunchDashboard, onLaunchEproc, onLaunchMonitori
                                             <button
                                                 key={i}
                                                 onClick={() => setTeamSlide(i)}
-                                                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                                                    i === teamSlide
+                                                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${i === teamSlide
                                                         ? 'w-6 bg-sky-400 shadow-[0_0_8px_#38bdf8]'
                                                         : 'w-2 bg-slate-700 hover:bg-slate-500'
-                                                }`}
+                                                    }`}
                                                 title={`Go to staff slide ${i + 1}`}
                                             />
                                         ))}
