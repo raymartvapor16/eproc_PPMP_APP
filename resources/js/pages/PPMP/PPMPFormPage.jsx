@@ -17,6 +17,8 @@ import {
 } from '../../utils/procurementOptions';
 import { sanitizeFiscalYear } from '../../utils/fiscalYears';
 
+export const DEFAULT_QUANTITY_SIZE = 'Please See attached Detailed Specification';
+
 export const POL_TERMS_TEXT = `POL Condition:
 -Staggered Delivery based on the latest fuel pump price /At Gasoline Station
 -Staggered Payment: The end-user must ensure that payment is processed within 10 calendar days upon receiving the billing from the supplier/Credit-basis.
@@ -535,7 +537,7 @@ export const PPMPFormPage = ({
             {
                 description: '',
                 project_type: 'Goods',
-                quantity_size: '',
+                quantity_size: DEFAULT_QUANTITY_SIZE,
                 procurement_mode: 'Competitive Bidding (RA 12009)',
                 pre_proc_conference: false,
                 start_date: '',
@@ -664,7 +666,7 @@ export const PPMPFormPage = ({
                 retention_percentage: null,
                 description: '',
                 project_type: 'Goods',
-                quantity_size: '',
+                quantity_size: DEFAULT_QUANTITY_SIZE,
                 procurement_mode: defaultProcMode,
                 pre_proc_conference: false,
                 start_date: '',

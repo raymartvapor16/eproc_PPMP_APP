@@ -81,6 +81,7 @@ export const EndUserVisualAnalytics = React.memo(({
 
     const overallHasData = Boolean(
         analytics && (
+            Number(analytics.ppmp_count || 0) > 0 ||
             Number(analytics.gross_budget || 0) > 0 ||
             (Array.isArray(analytics.status_breakdown) && analytics.status_breakdown.some((s) => s.count > 0))
         )

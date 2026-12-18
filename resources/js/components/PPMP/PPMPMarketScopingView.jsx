@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { formatCurrency, formatDate } from '../UI/StatusBadge';
 import {
     ArrowLeft,
@@ -12,6 +13,9 @@ import {
     AlertTriangle,
     ClipboardCheck,
     Printer,
+    ChevronDown,
+    Check,
+    X,
 } from 'lucide-react';
 import { ppmpService } from '../../services/api';
 import { CommentableCell } from './CommentableCell';
@@ -24,36 +28,85 @@ export const MARKET_SCOPING_ACTIVITIES = [
         code: 'consultations',
         activity: 'Consultations with suppliers / contractors / consultants / professional associations or industry groups',
         documentation: 'Highlights of consultations or meetings/ Proof of attendance/ Reports / Summaries/ Screenshots / Brochures / Publications/ Price quotations/ Canvass sheets/ Market Analysis Report or similar document/s',
+        documentationOptions: [
+            'Highlights of consultations or meetings',
+            'Proof of attendance',
+            'Reports',
+            'Summaries',
+            'Screenshots',
+            'Brochures',
+            'Publications',
+            'Price quotations',
+            'Canvass sheets',
+            'Market Analysis Report or similar document/s',
+        ],
     },
     {
         code: 'summits_fora',
         activity: 'Participation in summits, fora, or conferences',
         documentation: 'Highlights of consultations or meetings/ Proof of Attendance/ Reports',
+        documentationOptions: [
+            'Highlights of consultations or meetings',
+            'Proof of Attendance',
+            'Reports',
+        ],
     },
     {
         code: 'technical_reports',
         activity: 'Review of technical, financial, or market/scientific reports',
         documentation: 'Reports / Summaries/ Screenshots / Brochures / Publications, Market Analysis Report or similar document/ Online Product Reviews',
+        documentationOptions: [
+            'Reports',
+            'Summaries',
+            'Screenshots',
+            'Brochures',
+            'Publications',
+            'Market Analysis Report or similar document',
+            'Online Product Reviews',
+        ],
     },
     {
         code: 'brochures_materials',
         activity: 'Review of product or service brochures, marketing materials, industry journals and publications or related materials',
         documentation: 'Reports / Summaries/ Screenshots / Brochures / Publications/ Online Product Reviews',
+        documentationOptions: [
+            'Reports',
+            'Summaries',
+            'Screenshots',
+            'Brochures',
+            'Publications',
+            'Online Product Reviews',
+        ],
     },
     {
         code: 'price_sourcing',
         activity: 'Price sourcing for quotations or cost estimates from suppliers, contractors, or consultants',
         documentation: 'Price quotations/ Canvass sheets/ Online Product Reviews',
+        documentationOptions: [
+            'Price quotations',
+            'Canvass sheets',
+            'Online Product Reviews',
+        ],
     },
     {
         code: 'philgeps_websites',
         activity: 'Use of data from PhilGEPS or agency websites',
         documentation: 'Reports / Summaries/ Screenshots, Price quotations/ Canvass sheets/ PhilGEPS Postings/ Online Product Reviews',
+        documentationOptions: [
+            'Reports',
+            'Summaries',
+            'Screenshots',
+            'Price quotations',
+            'Canvass sheets',
+            'PhilGEPS Postings',
+            'Online Product Reviews',
+        ],
     },
     {
         code: 'other_analogous',
         activity: 'Other analogous market scoping activity/ies undertaken:',
         documentation: '',
+        documentationOptions: [],
         isOther: true,
     },
 ];
@@ -150,6 +203,284 @@ const formatMMYYYYToMonthInput = (val) => {
     return '';
 };
 
+const ActivityDocumentationDropdown = ({
+    options = [],
+    value = '',
+    onChange,
+    onOptionAdded,
+    placeholder = '-- Select applicable documentation (multi-select) --',
+}) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const [coords, setCoords] = useState(null);
+    const triggerRef = useRef(null);
+    const menuRef = useRef(null);
+
+    const selectedItems = useMemo(() => {
+        if (!value) return [];
+        return String(value)
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+    }, [value]);
+
+    const matchedCount = useMemo(() => {
+        return options.filter((opt) =>
+            selectedItems.some((item) => item.toLowerCase() === opt.toLowerCase())
+        ).length;
+    }, [options, selectedItems]);
+
+    const updatePosition = useCallback(() => {
+        if (!triggerRef.current) return;
+        const rect = triggerRef.current.getBoundingClientRect();
+
+        if (rect.bottom < 0 || rect.top > window.innerHeight) {
+            setIsOpen(false);
+            return;
+        }
+
+        const viewportPadding = 12;
+        const gap = 4;
+        const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - viewportPadding - gap);
+        const spaceAbove = Math.max(0, rect.top - viewportPadding - gap);
+        const preferredHeight = 280;
+        const openUpward = spaceBelow < 220 && spaceAbove > spaceBelow;
+
+        const maxAllowedWidth = Math.max(200, window.innerWidth - viewportPadding * 2);
+        const popoverWidth = Math.min(Math.max(rect.width, 280), maxAllowedWidth);
+
+        let left = rect.left;
+        if (left + popoverWidth > window.innerWidth - viewportPadding) {
+            left = window.innerWidth - popoverWidth - viewportPadding;
+        }
+        if (left < viewportPadding) {
+            left = viewportPadding;
+        }
+
+        const availableVertical = openUpward ? spaceAbove : spaceBelow;
+        const maxHeight = Math.max(140, Math.min(preferredHeight, availableVertical));
+
+        setCoords({
+            left,
+            width: popoverWidth,
+            top: openUpward ? undefined : rect.bottom + gap,
+            bottom: openUpward ? window.innerHeight - rect.top + gap : undefined,
+            maxHeight,
+        });
+    }, []);
+
+    const handleToggleOpen = () => {
+        if (!isOpen) {
+            updatePosition();
+            setIsOpen(true);
+        } else {
+            setIsOpen(false);
+        }
+    };
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleClickOutside = (event) => {
+            const inTrigger = triggerRef.current && triggerRef.current.contains(event.target);
+            const inMenu = menuRef.current && menuRef.current.contains(event.target);
+            if (!inTrigger && !inMenu) {
+                setIsOpen(false);
+            }
+        };
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setIsOpen(false);
+            }
+        };
+
+        const handleScrollOrResize = () => {
+            updatePosition();
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('resize', handleScrollOrResize);
+        window.addEventListener('scroll', handleScrollOrResize, true);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('resize', handleScrollOrResize);
+            window.removeEventListener('scroll', handleScrollOrResize, true);
+        };
+    }, [isOpen, updatePosition]);
+
+    const handleToggleOption = (opt) => {
+        const exists = selectedItems.some(
+            (item) => item.toLowerCase() === opt.toLowerCase()
+        );
+        let updated;
+        if (exists) {
+            updated = selectedItems.filter(
+                (item) => item.toLowerCase() !== opt.toLowerCase()
+            );
+        } else {
+            updated = [...selectedItems, opt];
+            if (onOptionAdded) onOptionAdded();
+        }
+        onChange(updated.join(', '));
+    };
+
+    const handleSelectAll = () => {
+        const lowerSet = new Set(options.map((o) => o.toLowerCase()));
+        const customEntries = selectedItems.filter(
+            (item) => !lowerSet.has(item.toLowerCase())
+        );
+        const updated = [...options, ...customEntries];
+        onChange(updated.join(', '));
+        if (onOptionAdded) onOptionAdded();
+    };
+
+    const handleClear = (e) => {
+        if (e) e.stopPropagation();
+        onChange('');
+    };
+
+    return (
+        <div className="relative w-full">
+            <button
+                ref={triggerRef}
+                type="button"
+                onClick={handleToggleOpen}
+                className={`w-full px-2.5 py-1.5 border rounded-md text-[11px] bg-slate-50 text-left flex items-center justify-between gap-2 transition cursor-pointer focus:outline-none ${
+                    isOpen
+                        ? 'border-blue-500 ring-1 ring-blue-500 bg-white text-slate-900'
+                        : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                }`}
+                title={selectedItems.length > 0 ? selectedItems.join(', ') : placeholder}
+            >
+                <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                    {selectedItems.length === 0 ? (
+                        <span className="truncate text-slate-600">{placeholder}</span>
+                    ) : (
+                        <>
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold shrink-0">
+                                {selectedItems.length} selected
+                            </span>
+                            <span className="truncate text-slate-700 font-medium">
+                                {selectedItems.join(', ')}
+                            </span>
+                        </>
+                    )}
+                </div>
+                <div className="flex items-center gap-1 shrink-0 text-slate-400">
+                    {selectedItems.length > 0 && (
+                        <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={handleClear}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    handleClear(e);
+                                }
+                            }}
+                            className="p-0.5 rounded hover:bg-rose-50 hover:text-rose-600 transition"
+                            title="Clear selections"
+                        >
+                            <X className="w-3 h-3" />
+                        </span>
+                    )}
+                    <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                            isOpen ? 'rotate-180 text-blue-600' : ''
+                        }`}
+                    />
+                </div>
+            </button>
+
+            {isOpen && coords && createPortal(
+                <div
+                    ref={menuRef}
+                    style={{
+                        position: 'fixed',
+                        top: coords.top !== undefined ? `${coords.top}px` : 'auto',
+                        bottom: coords.bottom !== undefined ? `${coords.bottom}px` : 'auto',
+                        left: `${coords.left}px`,
+                        width: `${coords.width}px`,
+                        maxHeight: `${coords.maxHeight}px`,
+                        zIndex: 99999,
+                    }}
+                    className="bg-white rounded-xl shadow-2xl border border-slate-300 flex flex-col text-xs overflow-hidden"
+                >
+                    <div className="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                        <span className="text-[11px] font-bold text-slate-700 truncate">
+                            Documentation Options ({matchedCount}/{options.length})
+                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                onClick={handleSelectAll}
+                                className="text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                            >
+                                Select all
+                            </button>
+                            {selectedItems.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={handleClear}
+                                    className="text-[10px] font-bold text-rose-600 hover:text-rose-800 hover:underline cursor-pointer"
+                                >
+                                    Clear
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="overflow-y-auto flex-1 p-1.5 space-y-0.5">
+                        {options.map((opt) => {
+                            const isChecked = selectedItems.some(
+                                (item) => item.toLowerCase() === opt.toLowerCase()
+                            );
+                            return (
+                                <label
+                                    key={opt}
+                                    className={`flex items-start gap-2 px-2 py-1.5 rounded-lg cursor-pointer transition select-none ${
+                                        isChecked
+                                            ? 'bg-blue-50 text-blue-950 font-semibold'
+                                            : 'hover:bg-slate-50 text-slate-700'
+                                    }`}
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={isChecked}
+                                        onChange={() => handleToggleOption(opt)}
+                                        className="mt-0.5 w-3.5 h-3.5 rounded accent-blue-600 border-slate-300 cursor-pointer shrink-0"
+                                    />
+                                    <span className="flex-1 text-[11px] leading-snug break-words">
+                                        {opt}
+                                    </span>
+                                    {isChecked && (
+                                        <Check className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
+                                    )}
+                                </label>
+                            );
+                        })}
+                    </div>
+
+                    <div className="px-3 py-1.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end shrink-0">
+                        <button
+                            type="button"
+                            onClick={() => setIsOpen(false)}
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded-md transition cursor-pointer"
+                        >
+                            <Check className="w-3 h-3" />
+                            <span>Done</span>
+                        </button>
+                    </div>
+                </div>,
+                document.body
+            )}
+        </div>
+    );
+};
+
 export const PPMPMarketScopingView = ({
     ppmp,
     user,
@@ -214,16 +545,24 @@ export const PPMPMarketScopingView = ({
     const defaultRepCombined = [defaultRepName, defaultRepDesignation].filter(Boolean).join(' — ');
     const defaultHeadName =
         ppmp?.office_head_name ||
+        ppmp?.submitted_by_head_user?.name ||
+        ppmp?.default_signatories?.head_of_office?.name ||
         ppmp?.default_signatories?.submitted_by?.name ||
         ppmp?.office?.head?.name ||
         ppmp?.office?.head_name ||
         '';
-    const defaultHeadPosition =
+    const resolvedHeadDesignation =
         ppmp?.office_head_designation ||
+        ppmp?.submitted_by_head_user?.designation ||
+        ppmp?.default_signatories?.head_of_office?.position ||
         ppmp?.default_signatories?.submitted_by?.position ||
         ppmp?.office?.head?.designation ||
         ppmp?.office?.designation ||
-        'Head of Office';
+        '';
+    const defaultHeadPosition = resolvedHeadDesignation || 'Head of Office';
+    const defaultHeadCombined = defaultHeadName
+        ? [defaultHeadName, defaultHeadPosition].filter(Boolean).join(' — ')
+        : '';
     const firstItemDelivery = (ppmp?.items || []).find((i) => !i.is_header && i.delivery_period)?.delivery_period || ppmp?.delivery_period || '';
 
     const [procuringEntity, setProcuringEntity] = useState(
@@ -233,7 +572,7 @@ export const PPMPMarketScopingView = ({
         savedScoping?.implementing_unit || defaultOffice
     );
     const [representative, setRepresentative] = useState(
-        savedScoping?.representative_name_designation || defaultRepCombined
+        savedScoping?.representative_name_designation || defaultHeadCombined || defaultRepCombined
     );
     const [projectName, setProjectName] = useState(
         savedScoping?.project_name || ppmp?.title || ''
@@ -624,7 +963,7 @@ export const PPMPMarketScopingView = ({
                                         type="text"
                                         value={representative}
                                         onChange={(e) => setRepresentative(e.target.value)}
-                                        placeholder="e.g. Juan Dela Cruz — Admin Officer II"
+                                        placeholder="e.g. Juan Dela Cruz — Head of Office"
                                         className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none"
                                     />
                                 </div>
@@ -738,9 +1077,33 @@ export const PPMPMarketScopingView = ({
                                                             />
                                                         )}
                                                     </td>
-                                                    <td className="border border-slate-300 p-2 align-top text-slate-600 text-[11px] leading-relaxed">
-                                                        {def.documentation && <div className="mb-1.5">{def.documentation}</div>}
-                                                        {def.isOther && (
+                                                    <td className="border border-slate-300 p-2.5 align-top space-y-1.5">
+                                                        {!def.isOther && Array.isArray(def.documentationOptions) && def.documentationOptions.length > 0 ? (
+                                                            <>
+                                                                <ActivityDocumentationDropdown
+                                                                    options={def.documentationOptions}
+                                                                    value={row.documentation_notes || ''}
+                                                                    onChange={(val) => updateActivityField(def.code, 'documentation_notes', val)}
+                                                                    onOptionAdded={() => {
+                                                                        if (!row.is_checked) {
+                                                                            setActivityChecked(def.code, true);
+                                                                        }
+                                                                    }}
+                                                                />
+                                                                <textarea
+                                                                    rows={2}
+                                                                    value={row.documentation_notes || ''}
+                                                                    onChange={(e) => {
+                                                                        updateActivityField(def.code, 'documentation_notes', e.target.value);
+                                                                        if (e.target.value.trim() && !row.is_checked) {
+                                                                            setActivityChecked(def.code, true);
+                                                                        }
+                                                                    }}
+                                                                    placeholder="Selected documentation will appear here (or type additional notes)..."
+                                                                    className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-normal text-slate-800 resize-y focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                                                                />
+                                                            </>
+                                                        ) : (
                                                             <input
                                                                 type="text"
                                                                 value={row.documentation_notes || ''}

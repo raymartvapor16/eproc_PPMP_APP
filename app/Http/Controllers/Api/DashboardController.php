@@ -359,6 +359,10 @@ class DashboardController extends Controller
         $users = ($user->isSuperAdmin() || $user->isAdminRole()) ? User::with(['office', 'accountCodes', 'pnpkiSignature'])->latest('id')->get() : [];
         $offices = ($user->isSuperAdmin() || $user->isAdminRole()) ? Office::with('head')->orderBy('name')->get() : [];
 
+        if (!isset($endUserAnalytics)) {
+            $endUserAnalytics = $this->buildEndUserAnalytics($recentPpmps, $metrics);
+        }
+
         return response()->json([
             'role' => $user->role,
             'metrics' => $metrics,
@@ -459,7 +463,7 @@ class DashboardController extends Controller
             $st = (string) ($ppmp->status ?? '');
             if ($st === 'READY_TO_PRINT') {
                 $statusCounts['ready_to_print']++;
-            } elseif (in_array($st, ['BUDGET_OFFICER_REVIEW', 'PACCO_REVIEW', 'OPPMO_REVIEW', 'TWG_REVIEW', 'HEAD_PENDING', 'BUDGET_HEAD_REVIEW', 'PACCO_HEAD_REVIEW', 'OPPMO_HEAD_REVIEW', 'APP_PREPARER_REVIEW', 'GOVERNOR_REVIEW'], true)) {
+            } elseif (in_array($st, ['HEAD_PENDING', 'HEAD_APPROVED', 'BUDGET_OFFICER_REVIEW', 'PACCO_REVIEW', 'OPPMO_REVIEW', 'TWG_REVIEW', 'BUDGET_HEAD_REVIEW', 'PACCO_HEAD_REVIEW', 'OPPMO_HEAD_REVIEW', 'APP_PREPARER_REVIEW', 'GOVERNOR_REVIEW'], true)) {
                 $statusCounts['in_review']++;
             } elseif ($st === 'DRAFT') {
                 $statusCounts['draft']++;
@@ -573,7 +577,7 @@ class DashboardController extends Controller
 
         $statusBreakdown = $metricsOverride !== null ? [
             ['key' => 'ready_to_print', 'label' => 'Ready to Print', 'count' => (int) ($metricsOverride['ready_to_print'] ?? 0), 'color' => '#10b981'],
-            ['key' => 'in_review', 'label' => 'In Review', 'count' => (int) ($metricsOverride['in_review'] ?? 0), 'color' => '#6366f1'],
+            ['key' => 'in_review', 'label' => 'In Review', 'count' => (int) (($metricsOverride['in_review'] ?? 0) + ($metricsOverride['head_pending'] ?? 0) + ($metricsOverride['ready_for_review'] ?? 0)), 'color' => '#6366f1'],
             ['key' => 'draft', 'label' => 'Draft', 'count' => (int) ($metricsOverride['draft'] ?? 0), 'color' => '#64748b'],
             ['key' => 'returned', 'label' => 'Returned', 'count' => (int) (($metricsOverride['returned_by_reviewer'] ?? 0) + ($metricsOverride['head_returned'] ?? 0)), 'color' => '#f43f5e'],
         ] : [

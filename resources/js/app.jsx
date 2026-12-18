@@ -200,6 +200,7 @@ export function App() {
     const [selectedPpmpUuid, setSelectedPpmpUuid] = useState(() => initialRoute.uuid || null);
     const [currentPpmp, setCurrentPpmp] = useState(null);
     const [dashboardData, setDashboardData] = useState(null);
+    const [loadingDashboard, setLoadingDashboard] = useState(false);
     const [selectedSourceOfFund, setSelectedSourceOfFund] = useState(FUND_SOURCES.GENERAL_FUND);
     const [selectedFundRoute, setSelectedFundRoute] = useState(FUND_ROUTES.BUDGET);
     const [isSourceOfFundModalOpen, setIsSourceOfFundModalOpen] = useState(false);
@@ -272,6 +273,7 @@ export function App() {
     };
 
     const loadDashboard = async () => {
+        setLoadingDashboard(true);
         try {
             const res = await dashboardService.getDashboard();
             setDashboardData(res.data);
@@ -280,6 +282,8 @@ export function App() {
                 return;
             }
             console.error(e);
+        } finally {
+            setLoadingDashboard(false);
         }
     };
 
@@ -594,7 +598,7 @@ export function App() {
     }, [user?.id, user?.role]);
 
     useEffect(() => {
-        if (user && currentView === 'dashboard') {
+        if (user && (currentView === 'dashboard' || currentView === 'analytics')) {
             loadDashboard();
         }
     }, [user, currentView]);
@@ -602,7 +606,7 @@ export function App() {
     useEffect(() => {
         const handleDataReload = (e) => {
             if (!user) return;
-            if (currentView === 'dashboard') {
+            if (currentView === 'dashboard' || currentView === 'analytics') {
                 loadDashboard();
             } else if (currentView === 'detail' && selectedPpmpUuid) {
                 if (!e?.detail?.ppmpUuid || e.detail.ppmpUuid === selectedPpmpUuid) {
@@ -976,14 +980,38 @@ export function App() {
                 <PnpkiRegistryPage user={user} />
             )}
 
-            {currentView === 'analytics' && (
-                dashboardData?.end_user_analytics && (Number(dashboardData.end_user_analytics.gross_budget || 0) > 0 || (dashboardData.end_user_analytics.status_breakdown || []).some(s => s.count > 0)) ? (
-                    <EndUserVisualAnalytics
-                        analytics={dashboardData.end_user_analytics}
-                        onSelectPpmp={(p) => p?.uuid && loadPpmpDetail(p.uuid, true)}
-                        onCreateNew={() => handleNavigate('create')}
-                    />
-                ) : (
+            {currentView === 'analytics' && (() => {
+                const euAnalytics = dashboardData?.end_user_analytics;
+                const hasAnalyticsData = Boolean(
+                    euAnalytics && (
+                        Number(euAnalytics.ppmp_count || 0) > 0 ||
+                        Number(euAnalytics.gross_budget || 0) > 0 ||
+                        (euAnalytics.status_breakdown || []).some((s) => Number(s.count || 0) > 0)
+                    )
+                );
+
+                if (loadingDashboard && !dashboardData) {
+                    return (
+                        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center flex flex-col items-center justify-center gap-3 shadow-xs">
+                            <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                            <p className="text-sm font-bold text-slate-700">Loading PPMP Analytics...</p>
+                            <p className="text-xs text-slate-400">Aggregating your gross budget, net procured budget, and retention breakdown</p>
+                        </div>
+                    );
+                }
+
+                if (hasAnalyticsData) {
+                    return (
+                        <EndUserVisualAnalytics
+                            analytics={euAnalytics}
+                            isAdminView={user?.role === 'admin' || user?.role === 'super_admin'}
+                            onSelectPpmp={(p) => p?.uuid && loadPpmpDetail(p.uuid, true)}
+                            onCreateNew={() => handleNavigate('create')}
+                        />
+                    );
+                }
+
+                return (
                     <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3 shadow-xs">
                         <h3 className="text-base font-extrabold text-slate-900">No PPMP Analytics Data Yet</h3>
                         <p className="text-xs text-slate-500 max-w-md mx-auto">
@@ -997,8 +1025,8 @@ export function App() {
                             Prepare New PPMP
                         </button>
                     </div>
-                )
-            )}
+                );
+            })()}
 
             {currentView === 'create' && (
                 <PPMPFormPage
