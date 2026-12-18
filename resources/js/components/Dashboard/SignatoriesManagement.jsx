@@ -649,16 +649,19 @@ export const SignatoriesManagement = ({ initialSignatories = [], onReload = null
                                 >
                                     {selectedDocScope === 'APP' ? (
                                         <>
-                                            <option value="app_prepared_by">APP: Prepared by (e.g. GINA MAE B. CARBAQUEL, ADAS II)</option>
-                                            <option value="app_reviewed_by">APP: Reviewed by (e.g. NORJANNA M. CAMAGUIN, MPA, PGDH - OPPMO)</option>
-                                            <option value="app_recommending">APP: Recommending Approval (e.g. DESSAMIE BUAT-SANCHEZ, CPA, JD)</option>
-                                            <option value="app_approved_by">APP: Approved by: (Governor) (e.g. HON. YVONNE R. CAGAS)</option>
+                                            <option value="app_prepared_by">APP: Prepared by (Goods/Consulting)</option>
+                                            <option value="app_prepared_by_infra">APP: Prepared by (INFRA)</option>
+                                            <option value="app_reviewed_by">APP: Reviewed by (OPPMO - Goods/Consulting)</option>
+                                            <option value="app_reviewed_by_infra">APP: Reviewed by (OPPMO - INFRA)</option>
+                                            <option value="app_recommending">APP: Recommending Approval</option>
+                                            <option value="app_approved_by">APP: Approved by: (Governor)</option>
                                         </>
                                     ) : (
                                         <>
                                             <option value="budget_requirement">PPMP: Reviewed as to Budgetary Requirement (PBO)</option>
                                             <option value="pacco_requirement">PPMP: Reviewed as to Budgetary Requirement (PACCO)</option>
-                                            <option value="bac_secretariat">PPMP: Reviewed by OPPMO - BAC Secretariat</option>
+                                            <option value="bac_secretariat">PPMP: Reviewed by OPPMO - BAC Secretariat (Goods/Consulting)</option>
+                                            <option value="bac_secretariat_infra">PPMP: Reviewed by OPPMO - BAC Secretariat (INFRA)</option>
                                             <option value="approved_by">PPMP: Approved by: (Governor)</option>
                                         </>
                                     )}

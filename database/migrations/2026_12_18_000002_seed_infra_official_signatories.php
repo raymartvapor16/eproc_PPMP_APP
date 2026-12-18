@@ -19,13 +19,13 @@ return new class extends Migration
             [
                 'signatory_type' => 'app_reviewed_by_infra',
                 'name' => 'Engr. Shiela Mae A. Zapanta, MPA',
-                'position' => 'OPPMO - BAC Secretariat (INFRA)',
+                'position' => 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
                 'is_active' => true,
             ],
             [
                 'signatory_type' => 'app_prepared_by_infra',
                 'name' => 'Katleen Kay C. Manalang',
-                'position' => 'OPPMO Staff (INFRA)',
+                'position' => 'Administartive Aide VI',
                 'is_active' => true,
             ],
         ];
