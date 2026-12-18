@@ -1045,6 +1045,20 @@ export const MainLayout = ({ user, activeTab, onNavigate, onSelectPpmp, onLogout
                                 </button>
                             )}
 
+                            {user?.role === 'super_admin' && (
+                                <button
+                                    onClick={() => onNavigate('recycle_bin')}
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold transition shrink-0 cursor-pointer ${
+                                        activeTab === 'recycle_bin'
+                                            ? 'bg-rose-600 text-white shadow-xs'
+                                            : 'text-rose-200 hover:text-white hover:bg-slate-700'
+                                    }`}
+                                >
+                                    <Trash2 className="w-4 h-4" />
+                                    Recycle Bin
+                                </button>
+                            )}
+
                             {user?.role === 'end_user' && (
                                 <button
                                     onClick={() => onNavigate('create')}
@@ -1104,6 +1118,16 @@ export const MainLayout = ({ user, activeTab, onNavigate, onSelectPpmp, onLogout
                                 }`}
                             >
                                 Analytics
+                            </button>
+                        )}
+                        {user?.role === 'super_admin' && (
+                            <button
+                                onClick={() => { onNavigate('recycle_bin'); setMobileMenuOpen(false); }}
+                                className={`w-full text-left px-3 py-2 text-xs font-semibold rounded ${
+                                    activeTab === 'recycle_bin' ? 'bg-rose-600 text-white' : 'text-rose-200 hover:bg-slate-700'
+                                }`}
+                            >
+                                Recycle Bin
                             </button>
                         )}
                         {user?.role === 'end_user' && (

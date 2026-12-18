@@ -113,11 +113,8 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
     const isOppmoHeadPnpki = isPnpkiSystemEnabled && isSignatoryPnpkiActive(oppmoHeadSig);
     const isAppPreparerPnpki = isPnpkiSystemEnabled && isSignatoryPnpkiActive(appPreparerSig);
     const isGovernorPnpki = isPnpkiSystemEnabled && isSignatoryPnpkiActive(governorSig);
-    const displayRecommendingHeadSig = budgetHeadSig || paccoHeadSig || null;
-    const isRecommendingHeadPnpki = Boolean(
-        (budgetHeadSig && isBudgetHeadPnpki) ||
-        (!budgetHeadSig && paccoHeadSig && isPaccoHeadPnpki)
-    );
+    const displayRecommendingHeadSig = budgetHeadSig || null;
+    const isRecommendingHeadPnpki = Boolean(budgetHeadSig && isBudgetHeadPnpki);
     const hasAnyAppPnpkiSig = isBudgetPnpki || isBudgetHeadPnpki || isPaccoHeadPnpki || isOppmoPnpki || isOppmoHeadPnpki || isAppPreparerPnpki || isGovernorPnpki;
 
     const twgSig = hasTwgApproved ? signatures.find(s => s.role === 'twg') : null;

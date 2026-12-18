@@ -634,28 +634,10 @@ class PpmpController extends Controller
             $ppmp->setRelation('cellComments', $ppmp->cellComments->where('status', 'complied')->values());
         }
 
-        $activeSignatories = \App\Models\PpmpSignatory::getActiveSignatories();
-        $activeBudget = $activeSignatories->firstWhere('signatory_type', 'budget_requirement');
-        $activeBac = $activeSignatories->firstWhere('signatory_type', 'bac_secretariat');
-        $activeGovernor = $activeSignatories->firstWhere('signatory_type', 'approved_by');
-
         return response()->json([
             'ppmp' => $ppmp,
             'history' => $history,
-            'default_signatories' => [
-                'budget_requirement' => $activeBudget ? [
-                    'name' => $activeBudget->name,
-                    'position' => $activeBudget->position,
-                ] : null,
-                'bac_secretariat' => $activeBac ? [
-                    'name' => $activeBac->name,
-                    'position' => $activeBac->position,
-                ] : null,
-                'approved_by' => $activeGovernor ? [
-                    'name' => $activeGovernor->name,
-                    'position' => $activeGovernor->position,
-                ] : null,
-            ],
+            'default_signatories' => $ppmp->default_signatories,
             'signature_settings' => \App\Models\SystemSetting::getSignatureSettings(),
         ]);
     }
@@ -1953,22 +1935,47 @@ class PpmpController extends Controller
         $signatureSettings = \App\Models\SystemSetting::getSignatureSettings();
         $activeSignatories = \App\Models\PpmpSignatory::getActiveSignatories();
         $activeBudget = $activeSignatories->firstWhere('signatory_type', 'budget_requirement');
+        $activePacco = $activeSignatories->firstWhere('signatory_type', 'pacco_requirement');
         $activeBac = $activeSignatories->firstWhere('signatory_type', 'bac_secretariat');
         $activeGovernor = $activeSignatories->firstWhere('signatory_type', 'approved_by');
+        $activeAppPrepared = $activeSignatories->firstWhere('signatory_type', 'app_prepared_by');
+        $activeAppReviewed = $activeSignatories->firstWhere('signatory_type', 'app_reviewed_by');
+        $activeAppRecommending = $activeSignatories->firstWhere('signatory_type', 'app_recommending');
+        $activeAppApproved = $activeSignatories->firstWhere('signatory_type', 'app_approved_by');
 
         $defaultSignatories = [
-            'budget_requirement' => $activeBudget ? [
-                'name' => $activeBudget->name,
-                'position' => $activeBudget->position,
-            ] : null,
-            'bac_secretariat' => $activeBac ? [
-                'name' => $activeBac->name,
-                'position' => $activeBac->position,
-            ] : null,
-            'approved_by' => $activeGovernor ? [
-                'name' => $activeGovernor->name,
-                'position' => $activeGovernor->position,
-            ] : null,
+            'budget_requirement' => [
+                'name' => $activeBudget ? $activeBudget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD',
+                'position' => $activeBudget ? $activeBudget->position : 'PGDH - PBO',
+            ],
+            'pacco_requirement' => [
+                'name' => $activePacco ? $activePacco->name : 'MAY FERNANDO-UY, CPA',
+                'position' => $activePacco ? $activePacco->position : 'Provincial Accountant',
+            ],
+            'bac_secretariat' => [
+                'name' => $activeBac ? $activeBac->name : 'NORJANNA M. CAMAGUIN, MPA',
+                'position' => $activeBac ? $activeBac->position : 'PGDH - OPPMO',
+            ],
+            'approved_by' => [
+                'name' => $activeGovernor ? $activeGovernor->name : 'HON. YVONNE R. CAGAS',
+                'position' => $activeGovernor ? $activeGovernor->position : 'Provincial Governor',
+            ],
+            'app_prepared_by' => [
+                'name' => $activeAppPrepared ? $activeAppPrepared->name : 'GINA MAE B. CARBAQUEL',
+                'position' => $activeAppPrepared ? $activeAppPrepared->position : 'ADAS II',
+            ],
+            'app_reviewed_by' => [
+                'name' => $activeAppReviewed ? $activeAppReviewed->name : ($activeBac ? $activeBac->name : 'NORJANNA M. CAMAGUIN, MPA'),
+                'position' => $activeAppReviewed ? $activeAppReviewed->position : ($activeBac ? $activeBac->position : 'PGDH - OPPMO'),
+            ],
+            'app_recommending' => [
+                'name' => $activeAppRecommending ? $activeAppRecommending->name : ($activeBudget ? $activeBudget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD'),
+                'position' => $activeAppRecommending ? $activeAppRecommending->position : ($activeBudget ? $activeBudget->position : 'PGDH - PBO / BAC - Chairman'),
+            ],
+            'app_approved_by' => [
+                'name' => $activeAppApproved ? $activeAppApproved->name : ($activeGovernor ? $activeGovernor->name : 'HON. YVONNE R. CAGAS'),
+                'position' => $activeAppApproved ? $activeAppApproved->position : ($activeGovernor ? $activeGovernor->position : 'Provincial Governor'),
+            ],
         ];
 
         $ppmps = Ppmp::with([
@@ -1985,10 +1992,9 @@ class PpmpController extends Controller
             ->where('status', 'READY_TO_PRINT')
             ->whereIn('uuid', $validated['uuids'])
             ->get()
-            ->map(function (Ppmp $ppmp) use ($signatureSettings, $defaultSignatories) {
+            ->map(function (Ppmp $ppmp) use ($signatureSettings) {
                 $arr = $ppmp->toArray();
                 $arr['signature_settings'] = $signatureSettings;
-                $arr['default_signatories'] = $defaultSignatories;
                 return $arr;
             })
             ->keyBy('uuid');
@@ -2098,5 +2104,201 @@ class PpmpController extends Controller
             'Pragma' => 'no-cache',
             'X-Content-Type-Options' => 'nosniff',
         ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Soft-delete a PPMP (moves it to the Recycle Bin for 6 months).
+     * Strictly restricted to Super Administrators.
+     */
+    public function destroy(Request $request, string $uuid): JsonResponse
+    {
+        $user = $request->user();
+        if (!$user || !$user->isSuperAdmin()) {
+            return response()->json([
+                'message' => 'Unauthorized. Only Super Administrators can delete PPMP records.',
+            ], 403);
+        }
+
+        $validated = $request->validate([
+            'reason' => 'nullable|string|max:1000',
+        ]);
+
+        $ppmp = Ppmp::where('uuid', $uuid)->firstOrFail();
+
+        $ppmp->deleted_by = $user->id;
+        $ppmp->delete_reason = isset($validated['reason']) ? trim((string) $validated['reason']) : null;
+        $ppmp->save();
+        $ppmp->delete();
+
+        $permanentDeleteAt = $ppmp->deleted_at
+            ? $ppmp->deleted_at->copy()->addMonths(Ppmp::RECYCLE_BIN_RETENTION_MONTHS)
+            : now()->addMonths(Ppmp::RECYCLE_BIN_RETENTION_MONTHS);
+
+        AuditLog::log(
+            'PPMP_MOVED_TO_RECYCLE_BIN',
+            'ppmps',
+            $ppmp->id,
+            [
+                'uuid' => $ppmp->uuid,
+                'tracking_number' => $ppmp->tracking_number,
+                'title' => $ppmp->title,
+                'status' => $ppmp->status,
+            ],
+            [
+                'deleted_by' => $user->id,
+                'delete_reason' => $ppmp->delete_reason,
+                'permanent_delete_at' => $permanentDeleteAt->toIso8601String(),
+            ],
+            $user->id
+        );
+
+        return response()->json([
+            'message' => 'PPMP moved to the Recycle Bin. It will be permanently deleted automatically after ' . Ppmp::RECYCLE_BIN_RETENTION_MONTHS . ' months unless restored.',
+            'uuid' => $ppmp->uuid,
+            'deleted_at' => $ppmp->deleted_at?->toIso8601String(),
+            'permanent_delete_at' => $permanentDeleteAt->toIso8601String(),
+        ]);
+    }
+
+    /**
+     * List all soft-deleted PPMPs in the Recycle Bin (Super Admin only).
+     * Automatically purges records older than 6 months before returning.
+     */
+    public function recycleBin(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (!$user || !$user->isSuperAdmin()) {
+            return response()->json([
+                'message' => 'Unauthorized. Only Super Administrators can access the PPMP Recycle Bin.',
+            ], 403);
+        }
+
+        $purgedCount = Ppmp::purgeExpiredRecycled();
+
+        $query = Ppmp::onlyTrashed()->with([
+            'office:id,name,code',
+            'creator' => fn ($q) => $q->without('pnpkiSignature')->select('id', 'name', 'designation', 'office_id'),
+            'deletedByUser' => fn ($q) => $q->without('pnpkiSignature')->select('id', 'name', 'designation'),
+            'items:id,ppmp_id,project_type,source_of_fund,estimated_budget',
+        ]);
+
+        if ($request->filled('fiscal_year')) {
+            $query->where('fiscal_year', $request->string('fiscal_year')->toString());
+        }
+
+        if ($request->filled('search')) {
+            $term = '%' . trim($request->string('search')->toString()) . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('tracking_number', 'like', $term)
+                    ->orWhere('ppmp_number', 'like', $term)
+                    ->orWhere('title', 'like', $term)
+                    ->orWhere('implementing_unit', 'like', $term)
+                    ->orWhere('delete_reason', 'like', $term)
+                    ->orWhereHas('office', fn ($oq) => $oq->where('name', 'like', $term)->orWhere('code', 'like', $term));
+            });
+        }
+
+        $now = now();
+        $rows = $query->orderByDesc('deleted_at')->get()->map(function (Ppmp $ppmp) use ($now) {
+            $deletedAt = $ppmp->deleted_at;
+            $permanentDeleteAt = $deletedAt
+                ? $deletedAt->copy()->addMonths(Ppmp::RECYCLE_BIN_RETENTION_MONTHS)
+                : $now->copy()->addMonths(Ppmp::RECYCLE_BIN_RETENTION_MONTHS);
+            $daysRemaining = max(0, (int) $now->diffInDays($permanentDeleteAt, false));
+
+            $arr = $ppmp->toArray();
+            $arr['deleted_at'] = $deletedAt?->toIso8601String();
+            $arr['permanent_delete_at'] = $permanentDeleteAt->toIso8601String();
+            $arr['days_remaining'] = $daysRemaining;
+            return $arr;
+        });
+
+        return response()->json([
+            'ppmps' => $rows,
+            'retention_months' => Ppmp::RECYCLE_BIN_RETENTION_MONTHS,
+            'auto_purged_count' => $purgedCount,
+        ]);
+    }
+
+    /**
+     * Restore a soft-deleted PPMP from the Recycle Bin (Super Admin only).
+     */
+    public function restore(Request $request, string $uuid): JsonResponse
+    {
+        $user = $request->user();
+        if (!$user || !$user->isSuperAdmin()) {
+            return response()->json([
+                'message' => 'Unauthorized. Only Super Administrators can restore PPMP records.',
+            ], 403);
+        }
+
+        $ppmp = Ppmp::onlyTrashed()->where('uuid', $uuid)->firstOrFail();
+
+        $previousDeletedAt = $ppmp->deleted_at?->toIso8601String();
+        $ppmp->restore();
+        $ppmp->deleted_by = null;
+        $ppmp->delete_reason = null;
+        $ppmp->save();
+
+        AuditLog::log(
+            'PPMP_RESTORED',
+            'ppmps',
+            $ppmp->id,
+            [
+                'deleted_at' => $previousDeletedAt,
+            ],
+            [
+                'uuid' => $ppmp->uuid,
+                'tracking_number' => $ppmp->tracking_number,
+                'title' => $ppmp->title,
+                'restored_by' => $user->id,
+            ],
+            $user->id
+        );
+
+        return response()->json([
+            'message' => 'PPMP restored successfully.',
+            'ppmp' => $ppmp->fresh(['office', 'creator', 'items']),
+        ]);
+    }
+
+    /**
+     * Permanently delete a PPMP from the Recycle Bin (Super Admin only).
+     */
+    public function forceDestroy(Request $request, string $uuid): JsonResponse
+    {
+        $user = $request->user();
+        if (!$user || !$user->isSuperAdmin()) {
+            return response()->json([
+                'message' => 'Unauthorized. Only Super Administrators can permanently delete PPMP records.',
+            ], 403);
+        }
+
+        $ppmp = Ppmp::onlyTrashed()->with('attachments')->where('uuid', $uuid)->firstOrFail();
+
+        $snapshot = [
+            'uuid' => $ppmp->uuid,
+            'tracking_number' => $ppmp->tracking_number,
+            'title' => $ppmp->title,
+            'status' => $ppmp->status,
+            'deleted_at' => $ppmp->deleted_at?->toIso8601String(),
+        ];
+        $ppmpId = $ppmp->id;
+
+        $ppmp->cleanupAttachmentsFromStorage();
+        $ppmp->forceDelete();
+
+        AuditLog::log(
+            'PPMP_PERMANENTLY_DELETED',
+            'ppmps',
+            $ppmpId,
+            $snapshot,
+            ['permanently_deleted_by' => $user->id],
+            $user->id
+        );
+
+        return response()->json([
+            'message' => 'PPMP permanently deleted.',
+        ]);
     }
 }

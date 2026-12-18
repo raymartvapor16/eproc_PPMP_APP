@@ -46,8 +46,20 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
         : null;
 
     const isTrustFund = Boolean(
+        ppmp?.is_trust_fund ||
+        ppmp?.workflow_route === 'pacco' ||
+        ppmp?.fund_source_ref?.workflow_route === 'pacco' ||
+        ppmp?.fund_source?.workflow_route === 'pacco' ||
+        (ppmp?.fund_source_ref?.category && ppmp.fund_source_ref.category.toLowerCase().includes('trust')) ||
+        (ppmp?.fund_source?.category && ppmp.fund_source.category.toLowerCase().includes('trust')) ||
         (ppmp?.source_of_fund && ppmp.source_of_fund.toLowerCase().includes('trust')) ||
-        ppmp?.items?.some(i => i.source_of_fund && i.source_of_fund.toLowerCase().includes('trust'))
+        ppmp?.items?.some((i) =>
+            i.fund_source_ref?.workflow_route === 'pacco' ||
+            i.fund_source?.workflow_route === 'pacco' ||
+            (i.fund_source_ref?.category && i.fund_source_ref.category.toLowerCase().includes('trust')) ||
+            (i.fund_source?.category && i.fund_source.category.toLowerCase().includes('trust')) ||
+            (i.source_of_fund && i.source_of_fund.toLowerCase().includes('trust'))
+        )
     );
 
     const paccoSig = isTrustFund
@@ -189,7 +201,9 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
 
                 <div className="p-4 flex flex-col justify-between min-h-[140px]">
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Reviewed as to Budgetary Requirement:
+                        {isTrustFund
+                            ? 'Reviewed as to Budgetary Requirement (PACCO):'
+                            : 'Reviewed as to Budgetary Requirement (PBO):'}
                     </div>
 
                     <div className="text-center my-2">
@@ -280,7 +294,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                         )}
                                     </div>
                                     <div className="text-xs text-slate-600 font-medium mt-0.5">
-                                        {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO / BAC - Chairman'}
+                                        {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO'}
                                     </div>
                                     {isSignatureEnabled && (
                                         <div className={`flex items-center justify-center gap-1.5 mt-1 ${!(isBudgetHeadPnpki || isBudgetPnpki) ? 'no-print print:hidden' : ''}`}>
@@ -300,7 +314,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                         {ppmp?.default_signatories?.budget_requirement?.name || 'DESSAMIE BUAT-SANCHEZ, CPA, JD'}
                                     </div>
                                     <div className="text-xs text-slate-500 font-medium">
-                                        {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO / BAC - Chairman'}
+                                        {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO'}
                                     </div>
                                     <div className="text-[11px] text-amber-600 font-medium mt-1 no-print print:hidden">
                                         Pending Budget Officer Review

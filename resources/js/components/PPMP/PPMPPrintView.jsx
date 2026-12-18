@@ -81,8 +81,20 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
         : null;
 
     const isTrustFund = Boolean(
+        ppmp?.is_trust_fund ||
+        ppmp?.workflow_route === 'pacco' ||
+        ppmp?.fund_source_ref?.workflow_route === 'pacco' ||
+        ppmp?.fund_source?.workflow_route === 'pacco' ||
+        (ppmp?.fund_source_ref?.category && ppmp.fund_source_ref.category.toLowerCase().includes('trust')) ||
+        (ppmp?.fund_source?.category && ppmp.fund_source.category.toLowerCase().includes('trust')) ||
         (ppmp?.source_of_fund && ppmp.source_of_fund.toLowerCase().includes('trust')) ||
-        ppmp?.items?.some(i => i.source_of_fund && i.source_of_fund.toLowerCase().includes('trust'))
+        ppmp?.items?.some((i) =>
+            i.fund_source_ref?.workflow_route === 'pacco' ||
+            i.fund_source?.workflow_route === 'pacco' ||
+            (i.fund_source_ref?.category && i.fund_source_ref.category.toLowerCase().includes('trust')) ||
+            (i.fund_source?.category && i.fund_source.category.toLowerCase().includes('trust')) ||
+            (i.source_of_fund && i.source_of_fund.toLowerCase().includes('trust'))
+        )
     );
     const paccoSig = isTrustFund
         ? (isScopeAttachmentOnly
@@ -434,7 +446,9 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                         <tr>
                             <td className="w-1/2 p-1.5 align-top pt-1 print:pt-0.5">
                                 <div className="font-extrabold text-xs mb-1">
-                                    Reviewed as to Budgetary Requirement
+                                    {isTrustFund
+                                        ? 'Reviewed as to Budgetary Requirement (PACCO)'
+                                        : 'Reviewed as to Budgetary Requirement (PBO)'}
                                 </div>
                                 <div className="text-center flex flex-col items-center justify-end">
                                     {isTrustFund ? (
@@ -503,7 +517,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                                 )}
                                             </div>
                                             <div className="text-xs font-bold uppercase whitespace-nowrap mt-0.5">
-                                                {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO / BAC - Chairman'}
+                                                {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO'}
                                             </div>
                                             {isSignatureEnabled && (budgetHeadSig || budgetSig) && (
                                                 <div className={`text-[10px] font-mono font-bold text-slate-700 ${!(isBudgetHeadPnpki || isBudgetPnpki) ? 'no-print print:hidden' : ''}`}>

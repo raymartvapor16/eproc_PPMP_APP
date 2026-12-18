@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Ppmp;
 use App\Models\SystemSetting;
 use App\Services\SecurityThreatService;
 use Carbon\Carbon;
@@ -38,3 +39,10 @@ Artisan::command('db:auto-backup-15days {--force : Force backup immediately rega
 })->purpose('Automatically back up the database every 15 days');
 
 Schedule::command('db:auto-backup-15days')->dailyAt('02:00');
+
+Artisan::command('ppmps:purge-recycle-bin', function () {
+    $count = Ppmp::purgeExpiredRecycled();
+    $this->info("Permanently purged {$count} PPMP(s) older than " . Ppmp::RECYCLE_BIN_RETENTION_MONTHS . " months from the Recycle Bin.");
+})->purpose('Permanently delete soft-deleted PPMPs that have been in the Recycle Bin for 6 months or more');
+
+Schedule::command('ppmps:purge-recycle-bin')->dailyAt('02:30');

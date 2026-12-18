@@ -6,6 +6,7 @@ import { LoginPage } from './pages/Auth/LoginPage';
 import { Dashboard } from './pages/Dashboard/Dashboard';
 import { EndUserVisualAnalytics } from './components/Dashboard/EndUserVisualAnalytics';
 import { PPMPListPage } from './pages/PPMP/PPMPListPage';
+import { PPMPRecycleBinPage } from './pages/PPMP/PPMPRecycleBinPage';
 import { PPMPDetailPage } from './pages/PPMP/PPMPDetailPage';
 import { PPMPFormPage } from './pages/PPMP/PPMPFormPage';
 import { PnpkiRegistryPage } from './pages/PNPKI/PnpkiRegistryPage';
@@ -93,6 +94,10 @@ const parseRouteFromLocation = () => {
         return { view: 'analytics', uuid: null };
     }
 
+    if (path === '/recycle-bin') {
+        return { view: 'recycle_bin', uuid: null };
+    }
+
     if (path === '/eprocrementppmpapp' || path === '/eprocurementppmpapp' || path === '/dashboard') {
         return { view: 'dashboard', uuid: null };
     }
@@ -144,6 +149,8 @@ const syncUrlAndState = (view, uuid = null, replace = false) => {
         targetPath = '/pnpki';
     } else if (view === 'analytics') {
         targetPath = '/analytics';
+    } else if (view === 'recycle_bin') {
+        targetPath = '/recycle-bin';
     } else if (view === 'detail' && uuid) {
         targetPath = `/ppmps/${uuid}`;
     } else if (view === 'edit' && uuid) {
@@ -936,7 +943,7 @@ export function App() {
         );
     }
 
-    if (['dashboard', 'ppmps', 'pnpki', 'analytics', 'create', 'edit', 'detail'].includes(currentView)) {
+    if (['dashboard', 'ppmps', 'pnpki', 'analytics', 'recycle_bin', 'create', 'edit', 'detail'].includes(currentView)) {
         if (!canUserAccessSystem(user, '/eprocrementppmpapp')) {
             return (
                 <UnauthorizedSystemAccessView
@@ -978,6 +985,13 @@ export function App() {
 
             {currentView === 'pnpki' && (
                 <PnpkiRegistryPage user={user} />
+            )}
+
+            {currentView === 'recycle_bin' && (
+                <PPMPRecycleBinPage
+                    user={user}
+                    onNavigate={handleNavigate}
+                />
             )}
 
             {currentView === 'analytics' && (() => {

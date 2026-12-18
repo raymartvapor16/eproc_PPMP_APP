@@ -169,10 +169,18 @@ Route::prefix('api')->group(function () {
 
         Route::get('/ppmps/next-tracker', [PpmpController::class, 'nextTrackingNumber']);
         Route::get('/ppmps/check-tracker', [PpmpController::class, 'checkTrackerAvailability']);
+        Route::get('/ppmps/recycle-bin', [PpmpController::class, 'recycleBin'])
+            ->middleware('role:super_admin');
+        Route::post('/ppmps/recycle-bin/{uuid}/restore', [PpmpController::class, 'restore'])
+            ->middleware('role:super_admin');
+        Route::delete('/ppmps/recycle-bin/{uuid}/force', [PpmpController::class, 'forceDestroy'])
+            ->middleware('role:super_admin');
         Route::get('/ppmps', [PpmpController::class, 'index']);
         Route::post('/ppmps', [PpmpController::class, 'store']);
         Route::get('/ppmps/{uuid}', [PpmpController::class, 'show']);
         Route::put('/ppmps/{uuid}', [PpmpController::class, 'update']);
+        Route::delete('/ppmps/{uuid}', [PpmpController::class, 'destroy'])
+            ->middleware('role:super_admin');
         Route::patch('/ppmps/{uuid}/tracking-number', [PpmpController::class, 'updateTrackingNumber']);
         Route::post('/ppmps/{uuid}/attachment-list', [PpmpController::class, 'saveAttachmentList']);
         Route::post('/ppmps/{uuid}/market-scoping', [PpmpController::class, 'saveMarketScoping']);

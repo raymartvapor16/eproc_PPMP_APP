@@ -26,6 +26,9 @@ import {
     AlertTriangle,
     Package,
     HardHat,
+    Trash2,
+    X,
+    CheckCircle2,
 } from 'lucide-react';
 
 export const PPMPListPage = ({ user, onSelectPpmp, onNavigate }) => {
@@ -46,8 +49,39 @@ export const PPMPListPage = ({ user, onSelectPpmp, onNavigate }) => {
     const [receivingUuids, setReceivingUuids] = useState({});
     const [openingUuids, setOpeningUuids] = useState({});
     const [editingStatusPpmp, setEditingStatusPpmp] = useState(null);
+    const [deletingPpmp, setDeletingPpmp] = useState(null);
+    const [deleteReason, setDeleteReason] = useState('');
+    const [deletingLoading, setDeletingLoading] = useState(false);
+    const [deleteFeedback, setDeleteFeedback] = useState(null);
 
     const isAdmin = ['admin', 'super_admin'].includes(user?.role);
+    const isSuperAdmin = user?.role === 'super_admin';
+
+    const handleConfirmMoveToRecycleBin = async () => {
+        if (!deletingPpmp || deletingLoading) return;
+        setDeletingLoading(true);
+        setDeleteFeedback(null);
+        try {
+            const res = await ppmpService.deletePpmp(deletingPpmp.uuid, {
+                reason: deleteReason.trim() || undefined,
+            });
+            setDeleteFeedback({
+                type: 'success',
+                message: res.data?.message || 'PPMP moved to Recycle Bin (auto-deletes permanently after 6 months).',
+            });
+            setDeletingPpmp(null);
+            setDeleteReason('');
+            await fetchPpmps();
+            window.dispatchEvent(new CustomEvent('app:data_reload'));
+        } catch (err) {
+            setDeleteFeedback({
+                type: 'error',
+                message: err.response?.data?.message || 'Failed to move PPMP to Recycle Bin.',
+            });
+        } finally {
+            setDeletingLoading(false);
+        }
+    };
 
     const handleOpenDetails = async (uuid) => {
         if (!onSelectPpmp) return;
@@ -279,6 +313,9 @@ export const PPMPListPage = ({ user, onSelectPpmp, onNavigate }) => {
                                                 setEditingStatusPpmp(ppmp);
                                             } else if (action === 'receive') {
                                                 handleReceive(ppmp.uuid);
+                                            } else if (action === 'delete' && isSuperAdmin) {
+                                                setDeleteReason('');
+                                                setDeletingPpmp(ppmp);
                                             }
                                         }}
                                         className="text-xs font-semibold px-3 py-1.5 border border-slate-300 rounded-md bg-white text-slate-800 hover:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none shadow-2xs cursor-pointer disabled:opacity-50"
@@ -292,6 +329,9 @@ export const PPMPListPage = ({ user, onSelectPpmp, onNavigate }) => {
                                             <option value="open_details">Open Details</option>
                                         )}
                                         <option value="edit_status">Edit Status</option>
+                                        {isSuperAdmin && (
+                                            <option value="delete">Move to Recycle Bin</option>
+                                        )}
                                     </select>
                                 </div>
                             ) : isAwaitingReceive(ppmp, user) ? (
@@ -365,15 +405,63 @@ export const PPMPListPage = ({ user, onSelectPpmp, onNavigate }) => {
                     </p>
                 </div>
 
-                {user.role === 'end_user' && (
-                    <button
-                        onClick={() => onNavigate('create')}
-                        className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider shadow-sm transition self-start sm:self-auto"
-                    >
-                        <Plus className="w-4 h-4" /> Prepare PPMP
-                    </button>
-                )}
+                <div className="flex items-center gap-2 self-start sm:self-auto">
+                    {isSuperAdmin && onNavigate && (
+                        <button
+                            type="button"
+                            onClick={() => onNavigate('recycle_bin')}
+                            className="flex items-center gap-2 px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold uppercase tracking-wider shadow-2xs transition cursor-pointer"
+                        >
+                            <Trash2 className="w-4 h-4" /> Recycle Bin
+                        </button>
+                    )}
+                    {user.role === 'end_user' && (
+                        <button
+                            onClick={() => onNavigate('create')}
+                            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold uppercase tracking-wider shadow-sm transition cursor-pointer"
+                        >
+                            <Plus className="w-4 h-4" /> Prepare PPMP
+                        </button>
+                    )}
+                </div>
             </div>
+
+            {deleteFeedback && (
+                <div
+                    className={`rounded-xl border px-4 py-3 text-xs font-semibold flex items-center justify-between gap-3 flex-wrap ${
+                        deleteFeedback.type === 'success'
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                            : 'bg-rose-50 border-rose-200 text-rose-800'
+                    }`}
+                >
+                    <div className="flex items-center gap-2">
+                        {deleteFeedback.type === 'success' ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                        ) : (
+                            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                        )}
+                        <span>{deleteFeedback.message}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        {deleteFeedback.type === 'success' && isSuperAdmin && onNavigate && (
+                            <button
+                                type="button"
+                                onClick={() => onNavigate('recycle_bin')}
+                                className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md text-[11px] font-bold transition cursor-pointer"
+                            >
+                                Open Recycle Bin
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            onClick={() => setDeleteFeedback(null)}
+                            className="p-1 rounded hover:bg-black/5 cursor-pointer"
+                        >
+                            <X className="w-3.5 h-3.5" />
+                        </button>
+                    </div>
+                </div>
+            )}
 
             <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-3">
 
@@ -554,6 +642,75 @@ export const PPMPListPage = ({ user, onSelectPpmp, onNavigate }) => {
                         await fetchPpmps();
                     }}
                 />
+            )}
+
+            {isSuperAdmin && deletingPpmp && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[1px] p-4">
+                    <div className="bg-white rounded-2xl border border-rose-200 shadow-2xl max-w-md w-full overflow-hidden">
+                        <div className="px-5 py-4 bg-rose-50 border-b border-rose-200 flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-rose-900 font-extrabold text-sm">
+                                <Trash2 className="w-4 h-4 text-rose-600" />
+                                <span>Move PPMP to Recycle Bin</span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => !deletingLoading && setDeletingPpmp(null)}
+                                className="p-1 text-rose-700 hover:bg-rose-100 rounded-lg cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <div className="p-5 space-y-3.5 text-xs text-slate-700">
+                            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+                                <div className="font-mono font-bold text-blue-800">
+                                    {deletingPpmp.tracking_number || `PPMP #${deletingPpmp.ppmp_number || deletingPpmp.id}`}
+                                </div>
+                                <div className="font-bold text-slate-900">{deletingPpmp.title}</div>
+                                <div className="text-[11px] text-slate-500">
+                                    {deletingPpmp.office?.name || deletingPpmp.implementing_unit || '—'} &bull;{' '}
+                                    {formatCurrency(parseFloat(deletingPpmp.total_budget) || 0)}
+                                </div>
+                            </div>
+                            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-[11px] text-amber-900 flex items-start gap-2">
+                                <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                                <span>
+                                    This PPMP will be moved to the <strong>Recycle Bin</strong>. You can restore it anytime within <strong>6 months</strong>. After 6 months, it will be permanently deleted automatically.
+                                </span>
+                            </div>
+                            <div>
+                                <label className="block font-bold text-slate-700 mb-1">
+                                    Reason for deletion <span className="font-normal text-slate-400">(optional)</span>
+                                </label>
+                                <textarea
+                                    rows={2}
+                                    value={deleteReason}
+                                    onChange={(e) => setDeleteReason(e.target.value)}
+                                    placeholder="e.g. Duplicate entry, cancelled procurement project..."
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-rose-500 focus:outline-none resize-y"
+                                />
+                            </div>
+                        </div>
+                        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+                            <button
+                                type="button"
+                                disabled={deletingLoading}
+                                onClick={() => setDeletingPpmp(null)}
+                                className="px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-bold cursor-pointer disabled:opacity-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={deletingLoading}
+                                onClick={handleConfirmMoveToRecycleBin}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+                            >
+                                {deletingLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+                                {deletingLoading ? 'Moving...' : 'Move to Recycle Bin'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

@@ -5,10 +5,14 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Ppmp extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
+
+    public const RECYCLE_BIN_RETENTION_MONTHS = 6;
 
     public static array $milestoneFields = [
         'prepared_at',
@@ -131,6 +135,8 @@ class Ppmp extends Model
         'head_received_at',
         'enduser_received_at',
         'admin_received_at',
+        'deleted_by',
+        'delete_reason',
     ];
 
     protected $casts = [
@@ -409,6 +415,8 @@ class Ppmp extends Model
 
     protected $appends = [
         'default_signatories',
+        'is_trust_fund',
+        'workflow_route',
         'office_head_name',
         'office_head_designation',
         'pre_submission_checks',
@@ -419,6 +427,16 @@ class Ppmp extends Model
         'current_stage_user_id',
         'submitted_by_head_user',
     ];
+
+    public function getIsTrustFundAttribute(): bool
+    {
+        return $this->isTrustFund();
+    }
+
+    public function getWorkflowRouteAttribute(): string
+    {
+        return $this->isTrustFund() ? 'pacco' : 'budget';
+    }
 
     public function getSubmittedByHeadUserAttribute(): ?array
     {
@@ -1103,5 +1121,59 @@ class Ppmp extends Model
         })->where('pims_status', 'PUBLISHED')->value('pims_published_at');
 
         return $date ? (is_string($date) ? $date : (method_exists($date, 'toIso8601String') ? $date->toIso8601String() : (string) $date)) : null;
+    }
+
+    public function deletedByUser()
+    {
+        return $this->belongsTo(User::class, 'deleted_by');
+    }
+
+    public function cleanupAttachmentsFromStorage(): void
+    {
+        $attachments = $this->relationLoaded('attachments')
+            ? $this->attachments
+            : $this->attachments()->get();
+
+        foreach ($attachments as $att) {
+            if (!empty($att->storage_path)) {
+                try {
+                    if (Storage::disk('local')->exists($att->storage_path)) {
+                        Storage::disk('local')->delete($att->storage_path);
+                    }
+                    if (Storage::disk('public')->exists($att->storage_path)) {
+                        Storage::disk('public')->delete($att->storage_path);
+                    }
+                } catch (\Throwable $e) {
+                    // Continue purging even if file was already removed from disk
+                }
+            }
+        }
+    }
+
+    public static function purgeExpiredRecycled(): int
+    {
+        $cutoff = now()->subMonths(self::RECYCLE_BIN_RETENTION_MONTHS);
+        $expired = static::onlyTrashed()
+            ->where('deleted_at', '<=', $cutoff)
+            ->with('attachments')
+            ->get();
+
+        $purgedCount = 0;
+        foreach ($expired as $ppmp) {
+            $snapshot = [
+                'uuid' => $ppmp->uuid,
+                'tracking_number' => $ppmp->tracking_number,
+                'title' => $ppmp->title,
+                'deleted_at' => $ppmp->deleted_at?->toIso8601String(),
+                'deleted_by' => $ppmp->deleted_by,
+            ];
+            $ppmpId = $ppmp->id;
+            $ppmp->cleanupAttachmentsFromStorage();
+            $ppmp->forceDelete();
+            AuditLog::log('PPMP_PURGED_AUTO', 'ppmps', $ppmpId, $snapshot, null, null);
+            $purgedCount++;
+        }
+
+        return $purgedCount;
     }
 }
