@@ -514,14 +514,6 @@ class Ppmp extends Model
 
     public function getOfficeHeadNameAttribute(): ?string
     {
-
-        if ($this->relationLoaded('signatures') && $this->signatures) {
-            $headSig = $this->signatures->firstWhere('role', 'head');
-            if ($headSig && !empty($headSig->signer_name)) {
-                return $headSig->signer_name;
-            }
-        }
-
         if ($this->relationLoaded('office') && $this->office) {
             if ($this->office->relationLoaded('head') && $this->office->head && !empty($this->office->head->name)) {
                 return $this->office->head->name;
@@ -540,19 +532,23 @@ class Ppmp extends Model
             }
         }
 
+        if ($this->relationLoaded('signatures') && $this->signatures) {
+            $headSig = $this->signatures->firstWhere('role', 'head');
+            if ($headSig) {
+                if ($headSig->relationLoaded('user') && $headSig->user && !empty($headSig->user->name)) {
+                    return $headSig->user->name;
+                }
+                if (!empty($headSig->signer_name)) {
+                    return $headSig->signer_name;
+                }
+            }
+        }
+
         return null;
     }
 
     public function getOfficeHeadDesignationAttribute(): ?string
     {
-
-        if ($this->relationLoaded('signatures') && $this->signatures) {
-            $headSig = $this->signatures->firstWhere('role', 'head');
-            if ($headSig && !empty($headSig->signer_designation)) {
-                return $headSig->signer_designation;
-            }
-        }
-
         if ($this->relationLoaded('office') && $this->office) {
             if ($this->office->relationLoaded('head') && $this->office->head && !empty($this->office->head->designation)) {
                 return $this->office->head->designation;
@@ -568,6 +564,18 @@ class Ppmp extends Model
             }
             if (!empty($this->creator->office->designation) && $this->creator->office->designation !== 'NA') {
                 return $this->creator->office->designation;
+            }
+        }
+
+        if ($this->relationLoaded('signatures') && $this->signatures) {
+            $headSig = $this->signatures->firstWhere('role', 'head');
+            if ($headSig) {
+                if ($headSig->relationLoaded('user') && $headSig->user && !empty($headSig->user->designation)) {
+                    return $headSig->user->designation;
+                }
+                if (!empty($headSig->signer_designation)) {
+                    return $headSig->signer_designation;
+                }
             }
         }
 
@@ -881,17 +889,32 @@ class Ppmp extends Model
         $defaultSignatories = $this->default_signatories;
         $appPrepared = $defaultSignatories['app_prepared_by'] ?? null;
         $appReviewed = $defaultSignatories['app_reviewed_by'] ?? null;
+        $appRecommending = $defaultSignatories['app_recommending'] ?? null;
+        $appApproved = $defaultSignatories['app_approved_by'] ?? null;
 
-        $isLegacyNorjanna = !empty($data['prepared_by_name']) && (
-            $data['prepared_by_name'] === 'NORJANNA M. CAMAGUIN, MPA' ||
-            (isset($appReviewed['name']) && $data['prepared_by_name'] === $appReviewed['name'])
-        ) && (empty($data['reviewed_by_name']) || $data['reviewed_by_name'] === $data['prepared_by_name']);
-
-        if ($isLegacyNorjanna) {
-            $data['reviewed_by_name'] = $appReviewed['name'] ?? 'NORJANNA M. CAMAGUIN, MPA';
-            $data['reviewed_by_position'] = $appReviewed['position'] ?? 'PGDH - OPPMO';
-            $data['prepared_by_name'] = $appPrepared['name'] ?? 'GINA MAE B. CARBAQUEL';
-            $data['prepared_by_position'] = $appPrepared['position'] ?? 'ADAS II';
+        if (!empty($appPrepared['name'])) {
+            $data['prepared_by_name'] = $appPrepared['name'];
+        }
+        if (!empty($appPrepared['position'])) {
+            $data['prepared_by_position'] = $appPrepared['position'];
+        }
+        if (!empty($appReviewed['name'])) {
+            $data['reviewed_by_name'] = $appReviewed['name'];
+        }
+        if (!empty($appReviewed['position'])) {
+            $data['reviewed_by_position'] = $appReviewed['position'];
+        }
+        if (!empty($appRecommending['name'])) {
+            $data['recommending_name'] = $appRecommending['name'];
+        }
+        if (!empty($appRecommending['position'])) {
+            $data['recommending_position'] = $appRecommending['position'];
+        }
+        if (!empty($appApproved['name'])) {
+            $data['approved_by_name'] = $appApproved['name'];
+        }
+        if (!empty($appApproved['position'])) {
+            $data['approved_by_position'] = $appApproved['position'];
         }
 
         if (!empty($data['rows']) && is_array($data['rows'])) {

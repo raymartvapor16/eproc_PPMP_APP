@@ -110,25 +110,27 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
     const bacSecPosition = bacSecSignatory?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
 
     const resolvedHeadName =
-        headSig?.signer_name ||
         ppmp?.office_head_name ||
-        ppmp?.default_signatories?.submitted_by?.name ||
-        ppmp?.default_signatories?.head_of_office?.name ||
         ppmp?.office?.head?.name ||
         ppmp?.office?.head_name ||
+        ppmp?.default_signatories?.submitted_by?.name ||
+        ppmp?.default_signatories?.head_of_office?.name ||
         ppmp?.creator?.office?.head?.name ||
         ppmp?.creator?.office?.head_name ||
+        headSig?.user?.name ||
+        headSig?.signer_name ||
         '';
 
     const resolvedHeadDesignation =
-        headSig?.signer_designation ||
         ppmp?.office_head_designation ||
-        ppmp?.default_signatories?.submitted_by?.position ||
-        ppmp?.default_signatories?.head_of_office?.position ||
         ppmp?.office?.head?.designation ||
         ppmp?.office?.designation ||
+        ppmp?.default_signatories?.submitted_by?.position ||
+        ppmp?.default_signatories?.head_of_office?.position ||
         ppmp?.creator?.office?.head?.designation ||
         ppmp?.creator?.office?.designation ||
+        headSig?.user?.designation ||
+        headSig?.signer_designation ||
         'HEAD OF OFFICE';
 
     return (
@@ -167,10 +169,10 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                     <div className="h-6" />
                                 )}
                                 <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
-                                    {preparedSig.signer_name}
+                                    {preparedSig?.user?.name || ppmp?.creator?.name || preparedSig.signer_name}
                                 </div>
                                 <div className="text-xs text-slate-600 font-medium">
-                                    {preparedSig.signer_designation || 'Project End-User / In-Charge'}
+                                    {preparedSig?.user?.designation || ppmp?.creator?.designation || preparedSig.signer_designation || 'Project End-User / In-Charge'}
                                 </div>
                                 {isSignatureEnabled && (
                                     <div className={`text-[10px] text-slate-500 mt-0.5 ${!isPreparedPnpki ? 'no-print print:hidden' : ''}`}>
@@ -195,10 +197,10 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                         <div className="inline-flex flex-col items-center">
                             <div className="h-10" />
                             <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
-                                {headSig?.signer_name || resolvedHeadName || 'HEAD OF OFFICE'}
+                                {resolvedHeadName || 'HEAD OF OFFICE'}
                             </div>
                             <div className="text-xs text-slate-600 font-bold uppercase mt-0.5">
-                                {headSig?.signer_designation || resolvedHeadDesignation || 'HEAD OF OFFICE'}
+                                {resolvedHeadDesignation || 'HEAD OF OFFICE'}
                             </div>
                         </div>
                     </div>

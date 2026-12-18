@@ -134,67 +134,39 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
     const defaultPreparedPosition = dbAppPrepared?.position || (isInfra ? 'OPPMO Staff (INFRA)' : 'ADAS II');
     const defaultReviewedName = dbAppReviewed?.name || (isInfra ? 'Engr. Shiela Mae A. Zapanta, MPA' : 'NORJANNA M. CAMAGUIN, MPA');
     const defaultReviewedPosition = dbAppReviewed?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
+    const defaultRecommendingName = dbAppRecommending?.name || 'DESSAMIE BUAT-SANCHEZ, CPA, JD';
+    const defaultRecommendingPosition = dbAppRecommending?.position || 'PGDH - PBO / BAC - Chairman';
+    const defaultApprovedName = dbAppApproved?.name || 'HON. YVONNE R. CAGAS';
+    const defaultApprovedPosition = dbAppApproved?.position || 'PROVINCIAL GOVERNOR';
 
-    const isLegacyNorjannaPreparer = Boolean(
-        (
-            savedData?.prepared_by_name === 'NORJANNA M. CAMAGUIN, MPA' ||
-            (dbAppReviewed?.name && savedData?.prepared_by_name === dbAppReviewed.name)
-        ) && (!savedData?.reviewed_by_name || savedData?.reviewed_by_name === savedData?.prepared_by_name)
-    );
-    const isLegacyGoodsOnInfraPrepared = Boolean(
-        isInfra && savedData?.prepared_by_name && String(savedData.prepared_by_name).trim().toUpperCase() === 'GINA MAE B. CARBAQUEL'
-    );
-    const isLegacyGoodsOnInfraReviewed = Boolean(
-        isInfra && savedData?.reviewed_by_name && String(savedData.reviewed_by_name).trim().toUpperCase() === 'NORJANNA M. CAMAGUIN, MPA'
-    );
+    const [preparedByName, setPreparedByName] = useState(defaultPreparedName);
+    const [preparedByPosition, setPreparedByPosition] = useState(defaultPreparedPosition);
+    const [reviewedByName, setReviewedByName] = useState(defaultReviewedName);
+    const [reviewedByPosition, setReviewedByPosition] = useState(defaultReviewedPosition);
+    const [recommendingName, setRecommendingName] = useState(defaultRecommendingName);
+    const [recommendingPosition, setRecommendingPosition] = useState(defaultRecommendingPosition);
+    const [approvedByName, setApprovedByName] = useState(defaultApprovedName);
+    const [approvedByPosition, setApprovedByPosition] = useState(defaultApprovedPosition);
 
-    const [preparedByName, setPreparedByName] = useState(
-        (isLegacyNorjannaPreparer || isLegacyGoodsOnInfraPrepared)
-            ? defaultPreparedName
-            : (savedData?.prepared_by_name || defaultPreparedName)
-    );
-    const [preparedByPosition, setPreparedByPosition] = useState(
-        (isLegacyNorjannaPreparer || isLegacyGoodsOnInfraPrepared)
-            ? defaultPreparedPosition
-            : (savedData?.prepared_by_position || defaultPreparedPosition)
-    );
-
-    const [reviewedByName, setReviewedByName] = useState(
-        isLegacyGoodsOnInfraReviewed
-            ? defaultReviewedName
-            : (savedData?.reviewed_by_name || defaultReviewedName)
-    );
-    const [reviewedByPosition, setReviewedByPosition] = useState(
-        isLegacyGoodsOnInfraReviewed
-            ? defaultReviewedPosition
-            : (savedData?.reviewed_by_position || defaultReviewedPosition)
-    );
-
-    const [recommendingName, setRecommendingName] = useState(
-        savedData?.recommending_name ||
-        ppmp?.default_signatories?.app_recommending?.name ||
-        ppmp?.default_signatories?.budget_requirement?.name ||
-        'DESSAMIE BUAT-SANCHEZ, CPA, JD'
-    );
-    const [recommendingPosition, setRecommendingPosition] = useState(
-        savedData?.recommending_position ||
-        ppmp?.default_signatories?.app_recommending?.position ||
-        ppmp?.default_signatories?.budget_requirement?.position ||
-        'PGDH - PBO / BAC - Chairman'
-    );
-
-    const [approvedByName, setApprovedByName] = useState(
-        savedData?.approved_by_name ||
-        ppmp?.default_signatories?.app_approved_by?.name ||
-        ppmp?.default_signatories?.approved_by?.name ||
-        'HON. YVONNE R. CAGAS'
-    );
-    const [approvedByPosition, setApprovedByPosition] = useState(
-        savedData?.approved_by_position ||
-        ppmp?.default_signatories?.app_approved_by?.position ||
-        ppmp?.default_signatories?.approved_by?.position ||
-        'PROVINCIAL GOVERNOR'
-    );
+    useEffect(() => {
+        setPreparedByName(defaultPreparedName);
+        setPreparedByPosition(defaultPreparedPosition);
+        setReviewedByName(defaultReviewedName);
+        setReviewedByPosition(defaultReviewedPosition);
+        setRecommendingName(defaultRecommendingName);
+        setRecommendingPosition(defaultRecommendingPosition);
+        setApprovedByName(defaultApprovedName);
+        setApprovedByPosition(defaultApprovedPosition);
+    }, [
+        defaultPreparedName,
+        defaultPreparedPosition,
+        defaultReviewedName,
+        defaultReviewedPosition,
+        defaultRecommendingName,
+        defaultRecommendingPosition,
+        defaultApprovedName,
+        defaultApprovedPosition,
+    ]);
 
     const resolveProjectType = (item, ppmpData) => {
         const raw = item?.project_type || ppmpData?.items?.find(i => !i.is_header && i.project_type)?.project_type || ppmpData?.project_type || 'Goods';

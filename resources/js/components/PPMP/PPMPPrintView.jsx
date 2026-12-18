@@ -421,10 +421,10 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                         <div className="h-6" />
                                     )}
                                     <div className="font-extrabold text-sm uppercase underline whitespace-nowrap leading-snug">
-                                        {preparedSig?.signer_name || ppmp?.creator?.name || 'NAME'}
+                                        {preparedSig?.user?.name || ppmp?.creator?.name || preparedSig?.signer_name || 'NAME'}
                                     </div>
                                     <div className="text-xs font-bold uppercase whitespace-nowrap mt-0.5">
-                                        {preparedSig?.signer_designation || ppmp?.creator?.designation || 'Designation'}
+                                        {preparedSig?.user?.designation || ppmp?.creator?.designation || preparedSig?.signer_designation || 'Designation'}
                                     </div>
                                     {isSignatureEnabled && preparedSig && (
                                         <div className={`text-[10px] font-mono font-bold text-slate-700 ${!isPreparedPnpki ? 'no-print print:hidden' : ''}`}>
@@ -438,10 +438,10 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                 <div className="text-center flex flex-col items-center justify-end">
                                     <div className="h-8" />
                                     <div className="font-extrabold text-sm uppercase underline whitespace-nowrap leading-snug">
-                                        {headSig?.signer_name || ppmp?.office_head_name || ppmp?.default_signatories?.submitted_by?.name || ppmp?.default_signatories?.head_of_office?.name || ppmp?.office?.head_name || ppmp?.office?.head?.name || 'NAME'}
+                                        {ppmp?.office_head_name || ppmp?.office?.head?.name || ppmp?.office?.head_name || ppmp?.default_signatories?.submitted_by?.name || ppmp?.default_signatories?.head_of_office?.name || headSig?.user?.name || headSig?.signer_name || 'NAME'}
                                     </div>
                                     <div className="text-xs uppercase font-bold whitespace-nowrap mt-0.5">
-                                        {headSig?.signer_designation || ppmp?.office_head_designation || ppmp?.default_signatories?.submitted_by?.position || ppmp?.default_signatories?.head_of_office?.position || ppmp?.office?.designation || ppmp?.office?.head?.designation || 'HEAD OF OFFICE'}
+                                        {ppmp?.office_head_designation || ppmp?.office?.head?.designation || ppmp?.office?.designation || ppmp?.default_signatories?.submitted_by?.position || ppmp?.default_signatories?.head_of_office?.position || headSig?.user?.designation || headSig?.signer_designation || 'HEAD OF OFFICE'}
                                     </div>
                                 </div>
                             </td>
