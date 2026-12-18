@@ -25,7 +25,7 @@ class SignatoryController extends Controller
         }
 
         $validated = $request->validate([
-            'signatory_type' => 'required|in:budget_requirement,pacco_requirement,bac_secretariat,approved_by,app_prepared_by,app_reviewed_by,app_recommending,app_approved_by',
+            'signatory_type' => 'required|in:budget_requirement,pacco_requirement,bac_secretariat,bac_secretariat_infra,approved_by,app_prepared_by,app_prepared_by_infra,app_reviewed_by,app_reviewed_by_infra,app_recommending,app_approved_by',
             'name' => 'required|string|max:255',
             'position' => 'required|string|max:255',
             'is_active' => 'nullable|boolean',
@@ -62,7 +62,7 @@ class SignatoryController extends Controller
         $signatory = PpmpSignatory::findOrFail($id);
 
         $validated = $request->validate([
-            'signatory_type' => 'nullable|in:budget_requirement,pacco_requirement,bac_secretariat,approved_by,app_prepared_by,app_reviewed_by,app_recommending,app_approved_by',
+            'signatory_type' => 'nullable|in:budget_requirement,pacco_requirement,bac_secretariat,bac_secretariat_infra,approved_by,app_prepared_by,app_prepared_by_infra,app_reviewed_by,app_reviewed_by_infra,app_recommending,app_approved_by',
             'name' => 'required|string|max:255',
             'position' => 'required|string|max:255',
             'is_active' => 'nullable|boolean',

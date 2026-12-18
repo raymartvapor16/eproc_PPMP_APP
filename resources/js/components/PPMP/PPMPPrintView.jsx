@@ -3,6 +3,7 @@ import { formatCurrency, formatDate } from '../UI/StatusBadge';
 import { ArrowLeft } from 'lucide-react';
 import { formatDescription6Words, formatMonthYear } from './ProcurementPlanTable';
 import { useSignatureSettings, isSignatoryPnpkiActive, resolveSubmittedBySignatory } from '../../utils/signatureController';
+import { isInfrastructurePpmp } from '../../utils/workflowHelpers';
 import { PrintExportDropdown } from '../UI/PrintExportDropdown';
 import { ResponsivePrintDocument } from '../UI/ResponsivePrintDocument';
 import { exportElementsToPdf } from '../../utils/pdfExport';
@@ -119,6 +120,13 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
     const oppmoHeadSig = signatures.find(s => s.role === 'oppmo_head')
         || (isScopeAttachmentOnly ? ppmp?.parent?.signatures?.find(s => s.role === 'oppmo_head') : null)
         || null;
+
+    const isInfra = Boolean(ppmp?.is_infrastructure || isInfrastructurePpmp(ppmp));
+    const bacSecSignatory = isInfra
+        ? (ppmp?.default_signatories?.bac_secretariat_infra || ppmp?.default_signatories?.bac_secretariat)
+        : ppmp?.default_signatories?.bac_secretariat;
+    const bacSecName = bacSecSignatory?.name || (isInfra ? 'Engr. Shiela Mae A. Zapanta, MPA' : 'NORJANNA M. CAMAGUIN, MPA');
+    const bacSecPosition = bacSecSignatory?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
 
     const twgSig = hasTwgApproved ? signatures.find(s => s.role === 'twg') : null;
 
@@ -547,7 +555,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                     )}
                                     <div className="relative inline-flex items-center justify-center">
                                         <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
-                                            {ppmp?.default_signatories?.bac_secretariat?.name || 'NORJANNA M. CAMAGUIN, MPA'}
+                                            {bacSecName}
                                         </div>
                                         {isSignatureEnabled && oppmoSig?.user?.signature_path && (
                                             <img
@@ -558,7 +566,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                         )}
                                     </div>
                                     <div className="text-xs uppercase font-bold whitespace-nowrap mt-0.5">
-                                        {ppmp?.default_signatories?.bac_secretariat?.position || 'PGDH - OPPMO'}
+                                        {bacSecPosition}
                                     </div>
                                     {isSignatureEnabled && (oppmoHeadSig || oppmoSig) && (
                                         <div className={`text-[10px] font-mono font-bold text-slate-700 ${!(isOppmoHeadPnpki || isOppmoPnpki) ? 'no-print print:hidden' : ''}`}>

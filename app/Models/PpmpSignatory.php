@@ -60,6 +60,11 @@ class PpmpSignatory extends Model
         return $query->where('signatory_type', 'bac_secretariat');
     }
 
+    public function scopeBacSecretariatInfra(Builder $query): Builder
+    {
+        return $query->where('signatory_type', 'bac_secretariat_infra');
+    }
+
     public function scopeApprovedBy(Builder $query): Builder
     {
         return $query->where('signatory_type', 'approved_by');
@@ -70,9 +75,19 @@ class PpmpSignatory extends Model
         return $query->where('signatory_type', 'app_prepared_by');
     }
 
+    public function scopeAppPreparedByInfra(Builder $query): Builder
+    {
+        return $query->where('signatory_type', 'app_prepared_by_infra');
+    }
+
     public function scopeAppReviewedBy(Builder $query): Builder
     {
         return $query->where('signatory_type', 'app_reviewed_by');
+    }
+
+    public function scopeAppReviewedByInfra(Builder $query): Builder
+    {
+        return $query->where('signatory_type', 'app_reviewed_by_infra');
     }
 
     public function scopeAppRecommending(Builder $query): Builder

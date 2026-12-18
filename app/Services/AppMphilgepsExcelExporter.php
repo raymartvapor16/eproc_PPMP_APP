@@ -541,7 +541,16 @@ class AppMphilgepsExcelExporter
 
     protected function formatRemarks(string $rawRemarks, string $trackerNo): string
     {
-        $clean = trim($rawRemarks);
+        $lines = preg_split('/\r\n|\r|\n/', trim($rawRemarks)) ?: [];
+        $filteredLines = [];
+        foreach ($lines as $line) {
+            $cleanedLine = trim((string) preg_replace('/\b\d+(?:\.\d+)?\s*%\s*retention\b/i', '', $line));
+            if ($cleanedLine !== '' && strcasecmp($cleanedLine, 'Retention') !== 0) {
+                $filteredLines[] = $cleanedLine;
+            }
+        }
+        $clean = trim(implode("\n", $filteredLines));
+
         if ($trackerNo !== '' && $clean !== '') {
             // Ensure clean separator if tracker number is glued directly to text without space/newline
             if (str_starts_with($clean, $trackerNo) && strlen($clean) > strlen($trackerNo)) {

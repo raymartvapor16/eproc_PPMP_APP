@@ -2,6 +2,7 @@ import React from 'react';
 import { formatCurrency, formatDate } from '../UI/StatusBadge';
 import { CheckCircle, ShieldCheck, PenTool } from 'lucide-react';
 import { useSignatureSettings, isSignatoryPnpkiActive, resolveSubmittedBySignatory } from '../../utils/signatureController';
+import { isInfrastructurePpmp } from '../../utils/workflowHelpers';
 
 export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
     const { isEnabled, isPnpkiEnabled: isGlobalPnpkiEnabled } = useSignatureSettings();
@@ -100,6 +101,13 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
     const isOppmoPnpki = isPnpkiSystemEnabled && isSignatoryPnpkiActive(oppmoSig, ppmp?.oppmo_reviewer || ppmp?.oppmoReviewer);
     const isOppmoHeadPnpki = isPnpkiSystemEnabled && isSignatoryPnpkiActive(oppmoHeadSig);
     const hasAnyPnpkiSig = isPreparedPnpki || isHeadPnpki || isPaccoPnpki || isPaccoHeadPnpki || isBudgetPnpki || isBudgetHeadPnpki || isOppmoPnpki || isOppmoHeadPnpki;
+
+    const isInfra = Boolean(ppmp?.is_infrastructure || isInfrastructurePpmp(ppmp));
+    const bacSecSignatory = isInfra
+        ? (ppmp?.default_signatories?.bac_secretariat_infra || ppmp?.default_signatories?.bac_secretariat)
+        : ppmp?.default_signatories?.bac_secretariat;
+    const bacSecName = bacSecSignatory?.name || (isInfra ? 'Engr. Shiela Mae A. Zapanta, MPA' : 'NORJANNA M. CAMAGUIN, MPA');
+    const bacSecPosition = bacSecSignatory?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
 
     const resolvedHeadName =
         headSig?.signer_name ||
@@ -350,7 +358,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                 )}
                                 <div className="flex items-center justify-center gap-2">
                                     <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
-                                        {ppmp?.default_signatories?.bac_secretariat?.name || 'NORJANNA M. CAMAGUIN, MPA'}
+                                        {bacSecName}
                                     </span>
                                     {isSignatureEnabled && oppmoSig?.user?.signature_path && (
                                         <img
@@ -361,7 +369,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                     )}
                                 </div>
                                 <div className="text-[11px] text-slate-600 mt-0.5">
-                                    {ppmp?.default_signatories?.bac_secretariat?.position || 'PGDH - OPPMO'}
+                                    {bacSecPosition}
                                 </div>
                                 {isSignatureEnabled && (
                                     <div className={`flex items-center justify-center gap-1.5 mt-1 ${!(isOppmoHeadPnpki || isOppmoPnpki) ? 'no-print print:hidden' : ''}`}>
@@ -378,10 +386,10 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                             <div className="text-center py-1">
                                 <div className="h-6" />
                                 <div className="font-bold text-sm uppercase text-slate-700">
-                                    {ppmp?.default_signatories?.bac_secretariat?.name || 'NORJANNA M. CAMAGUIN, MPA'}
+                                    {bacSecName}
                                 </div>
                                 <div className="text-[11px] text-slate-500 font-medium">
-                                    {ppmp?.default_signatories?.bac_secretariat?.position || 'PGDH - OPPMO'}
+                                    {bacSecPosition}
                                 </div>
                                 <div className="text-[11px] text-amber-600 font-medium mt-0.5 no-print print:hidden">
                                     Pending BAC Secretariat Review

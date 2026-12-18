@@ -7,6 +7,7 @@ import { GeneratePurchaseRequestModal } from '../PIMS/GeneratePurchaseRequestMod
 import { PurchaseRequestPrintView } from '../PIMS/PurchaseRequestPrintView';
 import { formatDescription6Words, formatMonthYear, toMonthInputValue, MonthRangeInput } from './ProcurementPlanTable';
 import { useSignatureSettings, isSignatoryPnpkiActive } from '../../utils/signatureController';
+import { isInfrastructurePpmp } from '../../utils/workflowHelpers';
 import { usePimsStatus } from '../../hooks/usePimsStatus';
 import { canUserAccessSystem } from '../UI/UnauthorizedSystemAccessView';
 import { PrintExportDropdown } from '../UI/PrintExportDropdown';
@@ -119,10 +120,20 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
 
     const twgSig = hasTwgApproved ? signatures.find(s => s.role === 'twg') : null;
 
-    const dbAppPrepared = ppmp?.default_signatories?.app_prepared_by;
-    const dbAppReviewed = ppmp?.default_signatories?.app_reviewed_by || ppmp?.default_signatories?.bac_secretariat;
+    const isInfra = Boolean(ppmp?.is_infrastructure || isInfrastructurePpmp(ppmp));
+    const dbAppPrepared = isInfra
+        ? (ppmp?.default_signatories?.app_prepared_by_infra || ppmp?.default_signatories?.app_prepared_by)
+        : ppmp?.default_signatories?.app_prepared_by;
+    const dbAppReviewed = isInfra
+        ? (ppmp?.default_signatories?.app_reviewed_by_infra || ppmp?.default_signatories?.app_reviewed_by || ppmp?.default_signatories?.bac_secretariat_infra)
+        : (ppmp?.default_signatories?.app_reviewed_by || ppmp?.default_signatories?.bac_secretariat);
     const dbAppRecommending = ppmp?.default_signatories?.app_recommending || ppmp?.default_signatories?.budget_requirement;
     const dbAppApproved = ppmp?.default_signatories?.app_approved_by || ppmp?.default_signatories?.approved_by;
+
+    const defaultPreparedName = dbAppPrepared?.name || (isInfra ? 'Katleen Kay C. Manalang' : 'GINA MAE B. CARBAQUEL');
+    const defaultPreparedPosition = dbAppPrepared?.position || (isInfra ? 'OPPMO Staff (INFRA)' : 'ADAS II');
+    const defaultReviewedName = dbAppReviewed?.name || (isInfra ? 'Engr. Shiela Mae A. Zapanta, MPA' : 'NORJANNA M. CAMAGUIN, MPA');
+    const defaultReviewedPosition = dbAppReviewed?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
 
     const isLegacyNorjannaPreparer = Boolean(
         (
@@ -130,27 +141,33 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
             (dbAppReviewed?.name && savedData?.prepared_by_name === dbAppReviewed.name)
         ) && (!savedData?.reviewed_by_name || savedData?.reviewed_by_name === savedData?.prepared_by_name)
     );
+    const isLegacyGoodsOnInfraPrepared = Boolean(
+        isInfra && savedData?.prepared_by_name && String(savedData.prepared_by_name).trim().toUpperCase() === 'GINA MAE B. CARBAQUEL'
+    );
+    const isLegacyGoodsOnInfraReviewed = Boolean(
+        isInfra && savedData?.reviewed_by_name && String(savedData.reviewed_by_name).trim().toUpperCase() === 'NORJANNA M. CAMAGUIN, MPA'
+    );
 
     const [preparedByName, setPreparedByName] = useState(
-        isLegacyNorjannaPreparer
-            ? (dbAppPrepared?.name || 'GINA MAE B. CARBAQUEL')
-            : (savedData?.prepared_by_name || dbAppPrepared?.name || 'GINA MAE B. CARBAQUEL')
+        (isLegacyNorjannaPreparer || isLegacyGoodsOnInfraPrepared)
+            ? defaultPreparedName
+            : (savedData?.prepared_by_name || defaultPreparedName)
     );
     const [preparedByPosition, setPreparedByPosition] = useState(
-        isLegacyNorjannaPreparer
-            ? (dbAppPrepared?.position || 'ADAS II')
-            : (savedData?.prepared_by_position || dbAppPrepared?.position || 'ADAS II')
+        (isLegacyNorjannaPreparer || isLegacyGoodsOnInfraPrepared)
+            ? defaultPreparedPosition
+            : (savedData?.prepared_by_position || defaultPreparedPosition)
     );
 
     const [reviewedByName, setReviewedByName] = useState(
-        savedData?.reviewed_by_name ||
-        dbAppReviewed?.name ||
-        'NORJANNA M. CAMAGUIN, MPA'
+        isLegacyGoodsOnInfraReviewed
+            ? defaultReviewedName
+            : (savedData?.reviewed_by_name || defaultReviewedName)
     );
     const [reviewedByPosition, setReviewedByPosition] = useState(
-        savedData?.reviewed_by_position ||
-        dbAppReviewed?.position ||
-        'PGDH - OPPMO'
+        isLegacyGoodsOnInfraReviewed
+            ? defaultReviewedPosition
+            : (savedData?.reviewed_by_position || defaultReviewedPosition)
     );
 
     const [recommendingName, setRecommendingName] = useState(
@@ -213,12 +230,22 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
 
     const trackerNo = ppmp?.tracking_number || ppmp?.ppmp_number || '';
 
+    const stripRetentionText = (str) => {
+        if (!str) return '';
+        return String(str)
+            .split('\n')
+            .map((line) => line.replace(/\b\d+(?:\.\d+)?\s*%\s*retention\b/gi, '').trim())
+            .filter((line) => line !== '' && !/^retention$/i.test(line))
+            .join('\n')
+            .trim();
+    };
+
     const buildRemarksWithTracker = (itemRemarks) => {
         const trackerStr = trackerNo ? String(trackerNo).trim() : '';
         let existingStr = itemRemarks ? String(itemRemarks).trim() : '';
 
         if (existingStr) {
-            existingStr = existingStr.replace(/^Tracker No\.?:?\s*/i, '').trim();
+            existingStr = stripRetentionText(existingStr.replace(/^Tracker No\.?:?\s*/i, '').trim());
         }
 
         if (trackerStr && existingStr) {
@@ -236,12 +263,8 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
 
     const buildProjectTitle = (item) => {
         const desc = (item?.description || '').trim();
-        const fallbackRetention = item?.is_retention
-            ? `${item.retention_percentage ? `${item.retention_percentage}% ` : ''}Retention`
-            : '';
-        const label = desc || fallbackRetention;
-        if (ppmp?.account_code && label) return `${ppmp.account_code}\n${label}`;
-        return label || ppmp?.account_code || '';
+        if (ppmp?.account_code && desc) return `${ppmp.account_code}\n${desc}`;
+        return desc || ppmp?.account_code || '';
     };
 
     const [rows, setRows] = useState(() => {
@@ -281,7 +304,7 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                 const rawRemarks = updatedRow.procurementStrategy !== undefined && updatedRow.procurementStrategy !== null
                     ? String(updatedRow.procurementStrategy).trim()
                     : '';
-                const cleanedRemarks = rawRemarks.replace(/^Tracker No\.?:?\s*/i, '').trim();
+                const cleanedRemarks = stripRetentionText(rawRemarks.replace(/^Tracker No\.?:?\s*/i, '').trim());
 
                 if (!cleanedRemarks) {
                     updatedRow.procurementStrategy = buildRemarksWithTracker(matchingItem?.remarks);

@@ -413,10 +413,31 @@ class Ppmp extends Model
         return $query->exists();
     }
 
+    public function isInfrastructure(): bool
+    {
+        if (!empty($this->tracking_number) && stripos((string) $this->tracking_number, 'INFRA') !== false) {
+            return true;
+        }
+
+        if ($this->relationLoaded('items')) {
+            return $this->items->contains(function ($item) {
+                return !empty($item->project_type) && stripos((string) $item->project_type, 'infra') !== false;
+            });
+        }
+
+        return $this->items()->where('project_type', 'like', '%infra%')->exists();
+    }
+
+    public function getIsInfrastructureAttribute(): bool
+    {
+        return $this->isInfrastructure();
+    }
+
     protected $appends = [
         'default_signatories',
         'is_trust_fund',
         'workflow_route',
+        'is_infrastructure',
         'office_head_name',
         'office_head_designation',
         'pre_submission_checks',
@@ -773,12 +794,44 @@ class Ppmp extends Model
         $budget = $signatories->firstWhere('signatory_type', 'budget_requirement');
         $pacco = $signatories->firstWhere('signatory_type', 'pacco_requirement');
         $bac = $signatories->firstWhere('signatory_type', 'bac_secretariat');
+        $bacInfra = $signatories->firstWhere('signatory_type', 'bac_secretariat_infra');
         $gov = $signatories->firstWhere('signatory_type', 'approved_by');
 
         $appPrepared = $signatories->firstWhere('signatory_type', 'app_prepared_by');
+        $appPreparedInfra = $signatories->firstWhere('signatory_type', 'app_prepared_by_infra');
         $appReviewed = $signatories->firstWhere('signatory_type', 'app_reviewed_by');
+        $appReviewedInfra = $signatories->firstWhere('signatory_type', 'app_reviewed_by_infra');
         $appRecommending = $signatories->firstWhere('signatory_type', 'app_recommending');
         $appApproved = $signatories->firstWhere('signatory_type', 'app_approved_by');
+
+        $isInfra = $this->isInfrastructure();
+
+        $bacGoodsEntry = [
+            'name' => $bac ? $bac->name : 'NORJANNA M. CAMAGUIN, MPA',
+            'position' => $bac ? $bac->position : 'PGDH - OPPMO',
+        ];
+        $bacInfraEntry = [
+            'name' => $bacInfra ? $bacInfra->name : 'Engr. Shiela Mae A. Zapanta, MPA',
+            'position' => $bacInfra ? $bacInfra->position : 'OPPMO - BAC Secretariat (INFRA)',
+        ];
+
+        $appPreparedGoodsEntry = [
+            'name' => $appPrepared ? $appPrepared->name : 'GINA MAE B. CARBAQUEL',
+            'position' => $appPrepared ? $appPrepared->position : 'ADAS II',
+        ];
+        $appPreparedInfraEntry = [
+            'name' => $appPreparedInfra ? $appPreparedInfra->name : 'Katleen Kay C. Manalang',
+            'position' => $appPreparedInfra ? $appPreparedInfra->position : 'OPPMO Staff (INFRA)',
+        ];
+
+        $appReviewedGoodsEntry = [
+            'name' => $appReviewed ? $appReviewed->name : $bacGoodsEntry['name'],
+            'position' => $appReviewed ? $appReviewed->position : $bacGoodsEntry['position'],
+        ];
+        $appReviewedInfraEntry = [
+            'name' => $appReviewedInfra ? $appReviewedInfra->name : $bacInfraEntry['name'],
+            'position' => $appReviewedInfra ? $appReviewedInfra->position : $bacInfraEntry['position'],
+        ];
 
         return [
             'head_of_office' => [
@@ -791,28 +844,22 @@ class Ppmp extends Model
             ],
             'budget_requirement' => [
                 'name' => $budget ? $budget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD',
-                'position' => $budget ? $budget->position : 'PGDH - PBO / BAC - Chairman',
+                'position' => $budget ? $budget->position : 'PGDH - PBO',
             ],
             'pacco_requirement' => [
                 'name' => $pacco ? $pacco->name : 'MAY FERNANDO-UY, CPA',
                 'position' => $pacco ? $pacco->position : 'Provincial Accountant',
             ],
-            'bac_secretariat' => [
-                'name' => $bac ? $bac->name : 'NORJANNA M. CAMAGUIN, MPA',
-                'position' => $bac ? $bac->position : 'PGDH - OPPMO',
-            ],
+            'bac_secretariat' => $isInfra ? $bacInfraEntry : $bacGoodsEntry,
+            'bac_secretariat_infra' => $bacInfraEntry,
             'approved_by' => [
                 'name' => $gov ? $gov->name : 'HON. YVONNE R. CAGAS',
                 'position' => $gov ? $gov->position : 'Provincial Governor',
             ],
-            'app_prepared_by' => [
-                'name' => $appPrepared ? $appPrepared->name : 'GINA MAE B. CARBAQUEL',
-                'position' => $appPrepared ? $appPrepared->position : 'ADAS II',
-            ],
-            'app_reviewed_by' => [
-                'name' => $appReviewed ? $appReviewed->name : ($bac ? $bac->name : 'NORJANNA M. CAMAGUIN, MPA'),
-                'position' => $appReviewed ? $appReviewed->position : ($bac ? $bac->position : 'PGDH - OPPMO'),
-            ],
+            'app_prepared_by' => $isInfra ? $appPreparedInfraEntry : $appPreparedGoodsEntry,
+            'app_prepared_by_infra' => $appPreparedInfraEntry,
+            'app_reviewed_by' => $isInfra ? $appReviewedInfraEntry : $appReviewedGoodsEntry,
+            'app_reviewed_by_infra' => $appReviewedInfraEntry,
             'app_recommending' => [
                 'name' => $appRecommending ? $appRecommending->name : ($budget ? $budget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD'),
                 'position' => $appRecommending ? $appRecommending->position : ($budget ? $budget->position : 'PGDH - PBO / BAC - Chairman'),
