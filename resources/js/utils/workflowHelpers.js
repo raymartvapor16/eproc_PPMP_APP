@@ -269,3 +269,35 @@ export const getPpmpProjectTypeLabel = (ppmp) => {
     }
     return 'Goods';
 };
+
+export const isPaccoTrustFundPpmp = (ppmp) => {
+    if (!ppmp) return false;
+    return Boolean(
+        ppmp.is_trust_fund ||
+        ppmp.workflow_route === 'pacco' ||
+        ppmp.fund_source_ref?.workflow_route === 'pacco' ||
+        ppmp.fund_source?.workflow_route === 'pacco' ||
+        (ppmp.fund_source_ref?.category && String(ppmp.fund_source_ref.category).toLowerCase().includes('trust')) ||
+        (ppmp.fund_source?.category && String(ppmp.fund_source.category).toLowerCase().includes('trust')) ||
+        (ppmp.source_of_fund && String(ppmp.source_of_fund).toLowerCase().includes('trust')) ||
+        (Array.isArray(ppmp.items) && ppmp.items.some((i) =>
+            i?.fund_source_ref?.workflow_route === 'pacco' ||
+            i?.fund_source?.workflow_route === 'pacco' ||
+            (i?.fund_source_ref?.category && String(i.fund_source_ref.category).toLowerCase().includes('trust')) ||
+            (i?.fund_source?.category && String(i.fund_source.category).toLowerCase().includes('trust')) ||
+            (i?.source_of_fund && String(i.source_of_fund).toLowerCase().includes('trust'))
+        ))
+    );
+};
+
+export const formatSourceOfFundLabel = (sourceName, isTrustFund = false) => {
+    const raw = String(sourceName || '').trim();
+    if (isTrustFund) {
+        if (!raw) return 'Trust Fund (TRUST FUND)';
+        if (/\(\s*trust\s*fund\s*\)$/i.test(raw)) return raw;
+        return `${raw} (TRUST FUND)`;
+    }
+    if (!raw) return 'General Fund (GENERAL FUND)';
+    if (/\(\s*general\s*fund\s*\)$/i.test(raw)) return raw;
+    return `${raw} (GENERAL FUND)`;
+};

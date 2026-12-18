@@ -3,6 +3,7 @@ import { ppmpService } from '../../services/api';
 import { isAwaitingReceive } from '../../utils/workflowHelpers';
 import { showConfirm } from '../../utils/modalAlert';
 import { useSignatureSettings } from '../../utils/signatureController';
+import { isPaccoTrustFundPpmp } from '../../utils/workflowHelpers';
 import { CheckCircle2, RotateCcw, Edit3, AlertCircle, Maximize2, Inbox, Loader2 } from 'lucide-react';
 
 export const ReviewPanel = ({
@@ -120,10 +121,7 @@ export const ReviewPanel = ({
         )
     );
 
-    const isTrustFund = Boolean(
-        (ppmp?.source_of_fund && ppmp.source_of_fund.toLowerCase().includes('trust')) ||
-        ppmp?.items?.some(i => i.source_of_fund && i.source_of_fund.toLowerCase().includes('trust'))
-    );
+    const isTrustFund = isPaccoTrustFundPpmp(ppmp);
 
     const returnDestinations = React.useMemo(() => {
         const list = [
@@ -211,10 +209,7 @@ export const ReviewPanel = ({
                 ? 'Are you sure you want to approve this PPMP and APP? The system will check if the Budgetary Requirement / OPPMO-BAC Secretariat Head accounts have active non-expired PNPKI E-Signatures and route accordingly before marking READY TO PRINT.'
                 : 'Are you sure you want to approve this PPMP and APP? Since PNPKI Digital E-Signature is disabled, this PPMP and APP will automatically be finalized and marked READY TO PRINT.';
         } else if (effectiveRole === 'twg') {
-            const isTrustFund = Boolean(
-                (ppmp?.source_of_fund && ppmp.source_of_fund.toLowerCase().includes('trust')) ||
-                ppmp?.items?.some(i => i.source_of_fund && i.source_of_fund.toLowerCase().includes('trust'))
-            );
+            const isTrustFund = isPaccoTrustFundPpmp(ppmp);
             const isScopeAttachmentOnly = ppmp?.amendment_scope === 'ATTACHMENT_LIST';
             confirmText = isScopeAttachmentOnly
                 ? (isPnpkiSystemEnabled

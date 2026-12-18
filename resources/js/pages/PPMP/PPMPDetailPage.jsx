@@ -22,7 +22,7 @@ import { PurchaseRequestPrintView } from '../../components/PIMS/PurchaseRequestP
 import { usePimsStatus } from '../../hooks/usePimsStatus';
 import { canUserAccessSystem } from '../../components/UI/UnauthorizedSystemAccessView';
 import { ppmpService, pimsService } from '../../services/api';
-import { isAwaitingReceive, getStageReceiptInfo } from '../../utils/workflowHelpers';
+import { isAwaitingReceive, getStageReceiptInfo, isPaccoTrustFundPpmp, formatSourceOfFundLabel } from '../../utils/workflowHelpers';
 import { showConfirm } from '../../utils/modalAlert';
 import {
     ArrowLeft,
@@ -1141,10 +1141,7 @@ export const PPMPDetailPage = ({
         }
     };
 
-    const isTrustFund = Boolean(
-        (ppmp?.source_of_fund && ppmp.source_of_fund.toLowerCase().includes('trust')) ||
-        ppmp?.items?.some(i => i.source_of_fund && i.source_of_fund.toLowerCase().includes('trust'))
-    );
+    const isTrustFund = isPaccoTrustFundPpmp(ppmp);
 
     const getReviewTargetName = (status) => {
         if (ppmp?.amendment_scope === 'ATTACHMENT_LIST') {
@@ -2389,7 +2386,7 @@ export const PPMPDetailPage = ({
                                         ? 'bg-teal-100 text-teal-900 border border-teal-300'
                                         : 'bg-blue-100 text-blue-900 border border-blue-300'
                                 }`}>
-                                    {ppmp.source_of_fund || 'General Fund'}
+                                    {formatSourceOfFundLabel(ppmp.source_of_fund, isTrustFund)}
                                 </span>
                             </div>
                             <div className="col-span-2 sm:col-span-1">
@@ -2453,10 +2450,10 @@ export const PPMPDetailPage = ({
                                     </h4>
                                     <span className="hidden sm:inline text-[11px] text-slate-400 font-normal">
                                         {isTwgSkipped
-                                            ? <>&bull; Sequential Review Flow (1. Budget/PACCO &rarr; 2. OPPMO &rarr; Signatories)</>
+                                            ? <>&bull; Sequential Review Flow (1. {isTrustFund ? 'PACCO (Trust Fund)' : 'Budget (PBO)'} &rarr; 2. OPPMO &rarr; Signatories)</>
                                             : isAttachmentOnly
                                                 ? <>&bull; Sequential Review Flow (1. BAC-TWG &rarr; Office Head)</>
-                                                : <>&bull; Sequential Review Flow (1. TWG &rarr; 2. Budget/PACCO &rarr; 3. OPPMO)</>}
+                                                : <>&bull; Sequential Review Flow (1. TWG &rarr; 2. {isTrustFund ? 'PACCO (Trust Fund)' : 'Budget (PBO)'} &rarr; 3. OPPMO)</>}
                                     </span>
                                 </div>
 

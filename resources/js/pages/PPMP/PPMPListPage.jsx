@@ -266,6 +266,7 @@ export const PPMPListPage = ({ user, onSelectPpmp, onNavigate }) => {
                     </td>
                     <td className="p-3.5 text-slate-700">
                         <ExpandableFundBadge
+                            ppmp={ppmp}
                             fund={
                                 ppmp.source_of_fund ||
                                 ppmp.items?.find((i) => i.source_of_fund)?.source_of_fund ||

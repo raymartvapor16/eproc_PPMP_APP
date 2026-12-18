@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { formatDate } from '../UI/StatusBadge';
+import { isPaccoTrustFundPpmp } from '../../utils/workflowHelpers';
 import { Clock, ExternalLink, X, ChevronRight, History, Printer, Edit3 } from 'lucide-react';
 
 export const cleanFieldName = (field) => {
@@ -14,10 +15,7 @@ export const getAccurateRouteRecipient = (route, ppmp) => {
     if (!route) return { name: '—', role: '', designation: '' };
 
     const action = route.action || '';
-    const isTrust = Boolean(
-        ppmp?.source_of_fund?.toLowerCase()?.includes('trust') ||
-        ppmp?.items?.some(i => i.source_of_fund?.toLowerCase()?.includes('trust'))
-    );
+    const isTrust = isPaccoTrustFundPpmp(ppmp);
     const isAttachOnly = ppmp?.amendment_scope === 'ATTACHMENT_LIST';
     const isPpmpAppOnly = ppmp?.amendment_scope === 'PPMP_APP';
 

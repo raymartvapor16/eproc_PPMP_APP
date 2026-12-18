@@ -3711,7 +3711,7 @@ export const Dashboard = ({ data, user, onSelectPpmp, onNavigate, onReload }) =>
                                                             CY {ppmp.fiscal_year} ({ppmp.plan_type})
                                                         </td>
                                                         <td className="p-3 text-slate-700">
-                                                            <ExpandableFundBadge fund={ppmp.source_of_fund || ppmp.items?.find(i => i.source_of_fund)?.source_of_fund || 'General Fund'} />
+                                                            <ExpandableFundBadge ppmp={ppmp} fund={ppmp.source_of_fund || ppmp.items?.find(i => i.source_of_fund)?.source_of_fund || 'General Fund'} />
                                                         </td>
                                                         <td className="p-3 font-mono font-bold text-slate-900">
                                                             {formatCurrency(ppmp.total_budget)}

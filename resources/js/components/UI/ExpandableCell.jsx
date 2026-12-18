@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { isPaccoTrustFundPpmp, formatSourceOfFundLabel } from '../../utils/workflowHelpers';
 
 export const ExpandableText = ({
     text = '',
@@ -57,6 +58,8 @@ export const ExpandableText = ({
 
 export const ExpandableFundBadge = ({
     fund = '',
+    ppmp = null,
+    isTrustFund = undefined,
     maxLength = 24,
     className = '',
 }) => {
@@ -66,12 +69,15 @@ export const ExpandableFundBadge = ({
         return <span className="text-slate-400 text-[11px]">—</span>;
     }
 
-    const isTrust = fund.toLowerCase().includes('trust');
+    const isTrust = isTrustFund !== undefined
+        ? Boolean(isTrustFund)
+        : (ppmp ? isPaccoTrustFundPpmp(ppmp) : fund.toLowerCase().includes('trust'));
+    const displayFund = formatSourceOfFundLabel(fund, isTrust);
     const colorClasses = isTrust
         ? 'bg-teal-50 text-teal-800 border-teal-200 hover:border-teal-300 hover:bg-teal-100/60'
         : 'bg-blue-50 text-blue-800 border-blue-200 hover:border-blue-300 hover:bg-blue-100/60';
 
-    const isLong = fund.length > maxLength;
+    const isLong = displayFund.length > maxLength;
 
     return (
         <div className={`inline-block max-w-full ${className}`}>
@@ -85,10 +91,10 @@ export const ExpandableFundBadge = ({
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border transition-all duration-200 ${colorClasses} ${
                     isLong ? 'cursor-pointer hover:shadow-2xs select-none' : ''
                 } ${!isExpanded && isLong ? 'max-w-[190px]' : 'max-w-xs whitespace-normal break-words shadow-xs'}`}
-                title={isLong ? (isExpanded ? 'Click to collapse fund name' : 'Click to expand full fund name') : fund}
+                title={isLong ? (isExpanded ? 'Click to collapse fund name' : displayFund) : displayFund}
             >
                 <span className={!isExpanded && isLong ? 'truncate' : 'leading-snug'}>
-                    {fund}
+                    {displayFund}
                 </span>
                 {isLong && (
                     <span className="shrink-0 text-[10px] font-bold opacity-75 ml-0.5">
