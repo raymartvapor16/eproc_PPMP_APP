@@ -106,8 +106,8 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
     const bacSecSignatory = isInfra
         ? (ppmp?.default_signatories?.bac_secretariat_infra || ppmp?.default_signatories?.bac_secretariat)
         : ppmp?.default_signatories?.bac_secretariat;
-    const bacSecName = bacSecSignatory?.name || (isInfra ? 'Engr. Shiela Mae A. Zapanta, MPA' : 'NORJANNA M. CAMAGUIN, MPA');
-    const bacSecPosition = bacSecSignatory?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
+    const bacSecName = bacSecSignatory?.name || '';
+    const bacSecPosition = bacSecSignatory?.position || '';
 
     const resolvedHeadName =
         ppmp?.office_head_name ||
@@ -236,7 +236,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                     )}
                                     <div className="flex items-center justify-center gap-2">
                                         <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
-                                            {ppmp?.default_signatories?.pacco_requirement?.name || (paccoSig.signer_name && paccoSig.signer_name !== 'PACCO Reviewer' ? paccoSig.signer_name : 'MAY FERNANDO-UY, CPA')}
+                                            {ppmp?.default_signatories?.pacco_requirement?.name || paccoSig?.user?.name || paccoSig?.signer_name || ''}
                                         </span>
                                         {isSignatureEnabled && paccoSig?.user?.signature_path && (
                                             <img
@@ -247,7 +247,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                         )}
                                     </div>
                                     <div className="text-xs text-slate-600 font-medium mt-0.5">
-                                        {ppmp?.default_signatories?.pacco_requirement?.position || (paccoSig.signer_designation && paccoSig.signer_designation !== 'Provincial Accounting Reviewer' ? paccoSig.signer_designation : 'Provincial Accountant')}
+                                        {ppmp?.default_signatories?.pacco_requirement?.position || paccoSig?.user?.designation || paccoSig?.signer_designation || ''}
                                     </div>
                                     {isSignatureEnabled && (
                                         <div className={`flex items-center justify-center gap-1.5 mt-1 ${!(isPaccoHeadPnpki || isPaccoPnpki) ? 'no-print print:hidden' : ''}`}>
@@ -264,10 +264,10 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                 <div className="text-center py-1">
                                     <div className="h-6" />
                                     <div className="font-bold text-sm uppercase text-slate-700">
-                                        {ppmp?.default_signatories?.pacco_requirement?.name || 'MAY FERNANDO-UY, CPA'}
+                                        {ppmp?.default_signatories?.pacco_requirement?.name || ''}
                                     </div>
                                     <div className="text-xs text-slate-500 font-medium">
-                                        {ppmp?.default_signatories?.pacco_requirement?.position || 'Provincial Accountant'}
+                                        {ppmp?.default_signatories?.pacco_requirement?.position || ''}
                                     </div>
                                     <div className="text-[11px] text-amber-600 font-medium mt-1 no-print print:hidden">
                                         Pending Certification (Trust Fund)
@@ -293,7 +293,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                     )}
                                     <div className="flex items-center justify-center gap-2">
                                         <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
-                                            {ppmp?.default_signatories?.budget_requirement?.name || 'DESSAMIE BUAT-SANCHEZ, CPA, JD'}
+                                            {ppmp?.default_signatories?.budget_requirement?.name || ''}
                                         </span>
                                         {isSignatureEnabled && budgetSig?.user?.signature_path && (
                                             <img
@@ -304,7 +304,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                         )}
                                     </div>
                                     <div className="text-xs text-slate-600 font-medium mt-0.5">
-                                        {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO'}
+                                        {ppmp?.default_signatories?.budget_requirement?.position || ''}
                                     </div>
                                     {isSignatureEnabled && (
                                         <div className={`flex items-center justify-center gap-1.5 mt-1 ${!(isBudgetHeadPnpki || isBudgetPnpki) ? 'no-print print:hidden' : ''}`}>
@@ -321,10 +321,10 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                 <div className="text-center py-1">
                                     <div className="h-6" />
                                     <div className="font-bold text-sm uppercase text-slate-700">
-                                        {ppmp?.default_signatories?.budget_requirement?.name || 'DESSAMIE BUAT-SANCHEZ, CPA, JD'}
+                                        {ppmp?.default_signatories?.budget_requirement?.name || ''}
                                     </div>
                                     <div className="text-xs text-slate-500 font-medium">
-                                        {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO'}
+                                        {ppmp?.default_signatories?.budget_requirement?.position || ''}
                                     </div>
                                     <div className="text-[11px] text-amber-600 font-medium mt-1 no-print print:hidden">
                                         Pending Budget Officer Review

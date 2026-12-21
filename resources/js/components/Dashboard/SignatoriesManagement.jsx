@@ -23,40 +23,30 @@ const SIGNATORY_TYPE_CONFIG = {
         label: 'Reviewed as to Budgetary Requirement (PBO)',
         shortLabel: 'Budgetary Requirement (PBO)',
         scope: 'PPMP',
-        defaultName: 'DESSAMIE BUAT-SANCHEZ, CPA, JD',
-        defaultPosition: 'PGDH - PBO / BAC - Chairman',
         color: 'bg-indigo-100 text-indigo-800 border-indigo-200',
     },
     pacco_requirement: {
         label: 'Reviewed as to Budgetary Requirement (PACCO)',
         shortLabel: 'Budgetary Requirement (PACCO)',
         scope: 'PPMP',
-        defaultName: 'MAY FERNANDO-UY, CPA',
-        defaultPosition: 'Provincial Accountant',
         color: 'bg-teal-100 text-teal-800 border-teal-200',
     },
     bac_secretariat: {
         label: 'Reviewed by OPPMO - BAC Secretariat (Goods/Consulting)',
         shortLabel: 'BAC Secretariat Review',
         scope: 'PPMP',
-        defaultName: 'NORJANNA M. CAMAGUIN, MPA',
-        defaultPosition: 'PGDH - OPPMO',
         color: 'bg-purple-100 text-purple-800 border-purple-200',
     },
     bac_secretariat_infra: {
         label: 'Reviewed by OPPMO - BAC Secretariat (INFRA)',
         shortLabel: 'BAC Secretariat Review (INFRA)',
         scope: 'PPMP',
-        defaultName: 'Engr. Shiela Mae A. Zapanta, MPA',
-        defaultPosition: 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
         color: 'bg-orange-100 text-orange-800 border-orange-200',
     },
     approved_by: {
         label: 'Approved by: (Governor)',
         shortLabel: 'Governor Approval',
         scope: 'PPMP',
-        defaultName: 'HON. YVONNE R. CAGAS',
-        defaultPosition: 'Provincial Governor',
         color: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     },
 
@@ -64,48 +54,36 @@ const SIGNATORY_TYPE_CONFIG = {
         label: 'APP: Prepared by (Goods/Consulting)',
         shortLabel: 'APP Prepared by',
         scope: 'APP',
-        defaultName: 'GINA MAE B. CARBAQUEL',
-        defaultPosition: 'ADAS II',
         color: 'bg-blue-100 text-blue-800 border-blue-200',
     },
     app_prepared_by_infra: {
         label: 'APP: Prepared by (INFRA)',
         shortLabel: 'APP Prepared by (INFRA)',
         scope: 'APP',
-        defaultName: 'Katleen Kay C. Manalang',
-        defaultPosition: 'OPPMO Staff (INFRA)',
         color: 'bg-cyan-100 text-cyan-800 border-cyan-200',
     },
     app_reviewed_by: {
         label: 'APP: Reviewed by (OPPMO - Goods/Consulting)',
         shortLabel: 'APP Reviewed by',
         scope: 'APP',
-        defaultName: 'NORJANNA M. CAMAGUIN, MPA',
-        defaultPosition: 'PGDH - OPPMO',
         color: 'bg-violet-100 text-violet-800 border-violet-200',
     },
     app_reviewed_by_infra: {
         label: 'APP: Reviewed by (OPPMO - INFRA)',
         shortLabel: 'APP Reviewed by (INFRA)',
         scope: 'APP',
-        defaultName: 'Engr. Shiela Mae A. Zapanta, MPA',
-        defaultPosition: 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
         color: 'bg-orange-100 text-orange-800 border-orange-200',
     },
     app_recommending: {
         label: 'APP: Recommending Approval',
         shortLabel: 'APP Recommending Approval',
         scope: 'APP',
-        defaultName: 'DESSAMIE BUAT-SANCHEZ, CPA, JD',
-        defaultPosition: 'PGDH - PBO / BAC - Chairman',
         color: 'bg-amber-100 text-amber-800 border-amber-200',
     },
     app_approved_by: {
         label: 'APP: Approved by: (Governor)',
         shortLabel: 'APP Governor Approval',
         scope: 'APP',
-        defaultName: 'HON. YVONNE R. CAGAS',
-        defaultPosition: 'Provincial Governor',
         color: 'bg-emerald-100 text-emerald-800 border-emerald-200',
     },
 };
@@ -194,11 +172,10 @@ export const SignatoriesManagement = ({ initialSignatories = [], onReload = null
         setEditingSignatory(null);
         setSelectedDocScope(defaultScope);
         const defaultType = defaultScope === 'APP' ? 'app_prepared_by' : 'budget_requirement';
-        const defaultConfig = SIGNATORY_TYPE_CONFIG[defaultType];
         setFormData({
             signatory_type: defaultType,
-            name: defaultConfig?.defaultName || '',
-            position: defaultConfig?.defaultPosition || '',
+            name: '',
+            position: '',
             is_active: true,
         });
         setError('');
@@ -222,26 +199,16 @@ export const SignatoriesManagement = ({ initialSignatories = [], onReload = null
     const handleScopeChangeInModal = (newScope) => {
         setSelectedDocScope(newScope);
         const defaultType = newScope === 'APP' ? 'app_prepared_by' : 'budget_requirement';
-        const defaultConfig = SIGNATORY_TYPE_CONFIG[defaultType];
         setFormData((prev) => ({
             ...prev,
             signatory_type: defaultType,
-            name: prev.name ? prev.name : (defaultConfig?.defaultName || ''),
-            position: prev.position ? prev.position : (defaultConfig?.defaultPosition || ''),
         }));
     };
 
     const handleTypeChangeInModal = (newType) => {
-        const defaultConfig = SIGNATORY_TYPE_CONFIG[newType];
         setFormData((prev) => ({
             ...prev,
             signatory_type: newType,
-            name: (!prev.name || Object.values(SIGNATORY_TYPE_CONFIG).some(c => c.defaultName === prev.name))
-                ? (defaultConfig?.defaultName || prev.name)
-                : prev.name,
-            position: (!prev.position || Object.values(SIGNATORY_TYPE_CONFIG).some(c => c.defaultPosition === prev.position))
-                ? (defaultConfig?.defaultPosition || prev.position)
-                : prev.position,
         }));
     };
 

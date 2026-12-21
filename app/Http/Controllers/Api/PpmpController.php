@@ -1943,39 +1943,27 @@ class PpmpController extends Controller
         $activeAppRecommending = $activeSignatories->firstWhere('signatory_type', 'app_recommending');
         $activeAppApproved = $activeSignatories->firstWhere('signatory_type', 'app_approved_by');
 
+        $toEntry = static fn (?object $sig): ?array => $sig ? [
+            'name' => $sig->name,
+            'position' => $sig->position,
+        ] : null;
+
+        $activeBacInfra = $activeSignatories->firstWhere('signatory_type', 'bac_secretariat_infra');
+        $activeAppPreparedInfra = $activeSignatories->firstWhere('signatory_type', 'app_prepared_by_infra');
+        $activeAppReviewedInfra = $activeSignatories->firstWhere('signatory_type', 'app_reviewed_by_infra');
+
         $defaultSignatories = [
-            'budget_requirement' => [
-                'name' => $activeBudget ? $activeBudget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD',
-                'position' => $activeBudget ? $activeBudget->position : 'PGDH - PBO',
-            ],
-            'pacco_requirement' => [
-                'name' => $activePacco ? $activePacco->name : 'MAY FERNANDO-UY, CPA',
-                'position' => $activePacco ? $activePacco->position : 'Provincial Accountant',
-            ],
-            'bac_secretariat' => [
-                'name' => $activeBac ? $activeBac->name : 'NORJANNA M. CAMAGUIN, MPA',
-                'position' => $activeBac ? $activeBac->position : 'PGDH - OPPMO',
-            ],
-            'approved_by' => [
-                'name' => $activeGovernor ? $activeGovernor->name : 'HON. YVONNE R. CAGAS',
-                'position' => $activeGovernor ? $activeGovernor->position : 'Provincial Governor',
-            ],
-            'app_prepared_by' => [
-                'name' => $activeAppPrepared ? $activeAppPrepared->name : 'GINA MAE B. CARBAQUEL',
-                'position' => $activeAppPrepared ? $activeAppPrepared->position : 'ADAS II',
-            ],
-            'app_reviewed_by' => [
-                'name' => $activeAppReviewed ? $activeAppReviewed->name : ($activeBac ? $activeBac->name : 'NORJANNA M. CAMAGUIN, MPA'),
-                'position' => $activeAppReviewed ? $activeAppReviewed->position : ($activeBac ? $activeBac->position : 'PGDH - OPPMO'),
-            ],
-            'app_recommending' => [
-                'name' => $activeAppRecommending ? $activeAppRecommending->name : ($activeBudget ? $activeBudget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD'),
-                'position' => $activeAppRecommending ? $activeAppRecommending->position : ($activeBudget ? $activeBudget->position : 'PGDH - PBO / BAC - Chairman'),
-            ],
-            'app_approved_by' => [
-                'name' => $activeAppApproved ? $activeAppApproved->name : ($activeGovernor ? $activeGovernor->name : 'HON. YVONNE R. CAGAS'),
-                'position' => $activeAppApproved ? $activeAppApproved->position : ($activeGovernor ? $activeGovernor->position : 'Provincial Governor'),
-            ],
+            'budget_requirement' => $toEntry($activeBudget),
+            'pacco_requirement' => $toEntry($activePacco),
+            'bac_secretariat' => $toEntry($activeBac),
+            'bac_secretariat_infra' => $toEntry($activeBacInfra),
+            'approved_by' => $toEntry($activeGovernor),
+            'app_prepared_by' => $toEntry($activeAppPrepared),
+            'app_prepared_by_infra' => $toEntry($activeAppPreparedInfra),
+            'app_reviewed_by' => $toEntry($activeAppReviewed) ?? $toEntry($activeBac),
+            'app_reviewed_by_infra' => $toEntry($activeAppReviewedInfra) ?? $toEntry($activeBacInfra),
+            'app_recommending' => $toEntry($activeAppRecommending) ?? $toEntry($activeBudget),
+            'app_approved_by' => $toEntry($activeAppApproved) ?? $toEntry($activeGovernor),
         ];
 
         $ppmps = Ppmp::with([

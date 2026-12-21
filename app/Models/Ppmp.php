@@ -812,34 +812,19 @@ class Ppmp extends Model
         $appRecommending = $signatories->firstWhere('signatory_type', 'app_recommending');
         $appApproved = $signatories->firstWhere('signatory_type', 'app_approved_by');
 
+        $toEntry = static fn (?object $sig): ?array => $sig ? [
+            'name' => $sig->name,
+            'position' => $sig->position,
+        ] : null;
+
         $isInfra = $this->isInfrastructure();
 
-        $bacGoodsEntry = [
-            'name' => $bac ? $bac->name : 'NORJANNA M. CAMAGUIN, MPA',
-            'position' => $bac ? $bac->position : 'PGDH - OPPMO',
-        ];
-        $bacInfraEntry = [
-            'name' => $bacInfra ? $bacInfra->name : 'Engr. Shiela Mae A. Zapanta, MPA',
-            'position' => $bacInfra ? $bacInfra->position : 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
-        ];
-
-        $appPreparedGoodsEntry = [
-            'name' => $appPrepared ? $appPrepared->name : 'GINA MAE B. CARBAQUEL',
-            'position' => $appPrepared ? $appPrepared->position : 'ADAS II',
-        ];
-        $appPreparedInfraEntry = [
-            'name' => $appPreparedInfra ? $appPreparedInfra->name : 'Katleen Kay C. Manalang',
-            'position' => $appPreparedInfra ? $appPreparedInfra->position : 'OPPMO Staff (INFRA)',
-        ];
-
-        $appReviewedGoodsEntry = [
-            'name' => $appReviewed ? $appReviewed->name : $bacGoodsEntry['name'],
-            'position' => $appReviewed ? $appReviewed->position : $bacGoodsEntry['position'],
-        ];
-        $appReviewedInfraEntry = [
-            'name' => $appReviewedInfra ? $appReviewedInfra->name : $bacInfraEntry['name'],
-            'position' => $appReviewedInfra ? $appReviewedInfra->position : $bacInfraEntry['position'],
-        ];
+        $bacGoodsEntry = $toEntry($bac);
+        $bacInfraEntry = $toEntry($bacInfra);
+        $appPreparedGoodsEntry = $toEntry($appPrepared);
+        $appPreparedInfraEntry = $toEntry($appPreparedInfra);
+        $appReviewedGoodsEntry = $toEntry($appReviewed) ?? $bacGoodsEntry;
+        $appReviewedInfraEntry = $toEntry($appReviewedInfra) ?? $bacInfraEntry;
 
         return [
             'head_of_office' => [
@@ -850,32 +835,17 @@ class Ppmp extends Model
                 'name' => $this->office_head_name,
                 'position' => $this->office_head_designation,
             ],
-            'budget_requirement' => [
-                'name' => $budget ? $budget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD',
-                'position' => $budget ? $budget->position : 'PGDH - PBO',
-            ],
-            'pacco_requirement' => [
-                'name' => $pacco ? $pacco->name : 'MAY FERNANDO-UY, CPA',
-                'position' => $pacco ? $pacco->position : 'Provincial Accountant',
-            ],
+            'budget_requirement' => $toEntry($budget),
+            'pacco_requirement' => $toEntry($pacco),
             'bac_secretariat' => $isInfra ? $bacInfraEntry : $bacGoodsEntry,
             'bac_secretariat_infra' => $bacInfraEntry,
-            'approved_by' => [
-                'name' => $gov ? $gov->name : 'HON. YVONNE R. CAGAS',
-                'position' => $gov ? $gov->position : 'Provincial Governor',
-            ],
+            'approved_by' => $toEntry($gov),
             'app_prepared_by' => $isInfra ? $appPreparedInfraEntry : $appPreparedGoodsEntry,
             'app_prepared_by_infra' => $appPreparedInfraEntry,
             'app_reviewed_by' => $isInfra ? $appReviewedInfraEntry : $appReviewedGoodsEntry,
             'app_reviewed_by_infra' => $appReviewedInfraEntry,
-            'app_recommending' => [
-                'name' => $appRecommending ? $appRecommending->name : ($budget ? $budget->name : 'DESSAMIE BUAT-SANCHEZ, CPA, JD'),
-                'position' => $appRecommending ? $appRecommending->position : ($budget ? $budget->position : 'PGDH - PBO / BAC - Chairman'),
-            ],
-            'app_approved_by' => [
-                'name' => $appApproved ? $appApproved->name : ($gov ? $gov->name : 'HON. YVONNE R. CAGAS'),
-                'position' => $appApproved ? $appApproved->position : ($gov ? $gov->position : 'Provincial Governor'),
-            ],
+            'app_recommending' => $toEntry($appRecommending) ?? $toEntry($budget),
+            'app_approved_by' => $toEntry($appApproved) ?? $toEntry($gov),
         ];
     }
 

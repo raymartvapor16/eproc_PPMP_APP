@@ -25,7 +25,7 @@ return new class extends Migration
             [
                 'signatory_type' => 'app_prepared_by_infra',
                 'name' => 'Katleen Kay C. Manalang',
-                'position' => 'Administartive Aide VI',
+                'position' => 'Administrative Aide VI',
                 'is_active' => true,
             ],
         ];

@@ -130,14 +130,14 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
     const dbAppRecommending = ppmp?.default_signatories?.app_recommending || ppmp?.default_signatories?.budget_requirement;
     const dbAppApproved = ppmp?.default_signatories?.app_approved_by || ppmp?.default_signatories?.approved_by;
 
-    const defaultPreparedName = dbAppPrepared?.name || (isInfra ? 'Katleen Kay C. Manalang' : 'GINA MAE B. CARBAQUEL');
-    const defaultPreparedPosition = dbAppPrepared?.position || (isInfra ? 'OPPMO Staff (INFRA)' : 'ADAS II');
-    const defaultReviewedName = dbAppReviewed?.name || (isInfra ? 'Engr. Shiela Mae A. Zapanta, MPA' : 'NORJANNA M. CAMAGUIN, MPA');
-    const defaultReviewedPosition = dbAppReviewed?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
-    const defaultRecommendingName = dbAppRecommending?.name || 'DESSAMIE BUAT-SANCHEZ, CPA, JD';
-    const defaultRecommendingPosition = dbAppRecommending?.position || 'PGDH - PBO / BAC - Chairman';
-    const defaultApprovedName = dbAppApproved?.name || 'HON. YVONNE R. CAGAS';
-    const defaultApprovedPosition = dbAppApproved?.position || 'PROVINCIAL GOVERNOR';
+    const defaultPreparedName = dbAppPrepared?.name || '';
+    const defaultPreparedPosition = dbAppPrepared?.position || '';
+    const defaultReviewedName = dbAppReviewed?.name || '';
+    const defaultReviewedPosition = dbAppReviewed?.position || '';
+    const defaultRecommendingName = dbAppRecommending?.name || '';
+    const defaultRecommendingPosition = dbAppRecommending?.position || '';
+    const defaultApprovedName = dbAppApproved?.name || '';
+    const defaultApprovedPosition = dbAppApproved?.position || '';
 
     const [preparedByName, setPreparedByName] = useState(defaultPreparedName);
     const [preparedByPosition, setPreparedByPosition] = useState(defaultPreparedPosition);

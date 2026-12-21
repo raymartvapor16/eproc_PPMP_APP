@@ -125,8 +125,8 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
     const bacSecSignatory = isInfra
         ? (ppmp?.default_signatories?.bac_secretariat_infra || ppmp?.default_signatories?.bac_secretariat)
         : ppmp?.default_signatories?.bac_secretariat;
-    const bacSecName = bacSecSignatory?.name || (isInfra ? 'Engr. Shiela Mae A. Zapanta, MPA' : 'NORJANNA M. CAMAGUIN, MPA');
-    const bacSecPosition = bacSecSignatory?.position || (isInfra ? 'OPPMO - BAC Secretariat (INFRA)' : 'PGDH - OPPMO');
+    const bacSecName = bacSecSignatory?.name || '';
+    const bacSecPosition = bacSecSignatory?.position || '';
 
     const twgSig = hasTwgApproved ? signatures.find(s => s.role === 'twg') : null;
 
@@ -477,7 +477,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                             )}
                                             <div className="relative inline-flex items-center justify-center">
                                                 <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
-                                                    {ppmp?.default_signatories?.pacco_requirement?.name || (paccoSig?.signer_name && paccoSig.signer_name !== 'PACCO Reviewer' ? paccoSig.signer_name : 'MAY FERNANDO-UY, CPA')}
+                                                    {ppmp?.default_signatories?.pacco_requirement?.name || paccoSig?.user?.name || paccoSig?.signer_name || ''}
                                                 </div>
                                                 {isSignatureEnabled && paccoSig?.user?.signature_path && (
                                                     <img
@@ -488,7 +488,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                                 )}
                                             </div>
                                             <div className="text-xs font-bold uppercase whitespace-nowrap mt-0.5">
-                                                {ppmp?.default_signatories?.pacco_requirement?.position || (paccoSig?.signer_designation && paccoSig.signer_designation !== 'Provincial Accounting Reviewer' ? paccoSig.signer_designation : 'Provincial Accountant')}
+                                                {ppmp?.default_signatories?.pacco_requirement?.position || paccoSig?.user?.designation || paccoSig?.signer_designation || ''}
                                             </div>
                                             {isSignatureEnabled && (paccoHeadSig || paccoSig) && (
                                                 <div className={`text-[10px] font-mono font-bold text-slate-700 ${!(isPaccoHeadPnpki || isPaccoPnpki) ? 'no-print print:hidden' : ''}`}>
@@ -514,7 +514,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                             )}
                                             <div className="relative inline-flex items-center justify-center">
                                                 <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
-                                                    {ppmp?.default_signatories?.budget_requirement?.name || 'DESSAMIE BUAT-SANCHEZ, CPA, JD'}
+                                                    {ppmp?.default_signatories?.budget_requirement?.name || ''}
                                                 </div>
                                                 {isSignatureEnabled && budgetSig?.user?.signature_path && (
                                                     <img
@@ -525,7 +525,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                                 )}
                                             </div>
                                             <div className="text-xs font-bold uppercase whitespace-nowrap mt-0.5">
-                                                {ppmp?.default_signatories?.budget_requirement?.position || 'PGDH - PBO'}
+                                                {ppmp?.default_signatories?.budget_requirement?.position || ''}
                                             </div>
                                             {isSignatureEnabled && (budgetHeadSig || budgetSig) && (
                                                 <div className={`text-[10px] font-mono font-bold text-slate-700 ${!(isBudgetHeadPnpki || isBudgetPnpki) ? 'no-print print:hidden' : ''}`}>
