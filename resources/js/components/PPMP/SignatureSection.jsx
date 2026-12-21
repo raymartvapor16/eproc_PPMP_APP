@@ -138,14 +138,14 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
 
             <div className="grid grid-cols-2 divide-x divide-slate-900 border-b border-slate-900">
 
-                <div className="p-4 flex flex-col justify-between min-h-[140px]">
+                <div className="p-4 flex flex-col justify-between min-h-[140px] min-w-0">
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
                         Prepared By:
                     </div>
 
-                    <div className="text-center my-2">
+                    <div className="text-center my-2 min-w-0">
                         {preparedSig ? (
-                            <div className="inline-flex flex-col items-center">
+                            <div className="inline-flex flex-col items-center max-w-full">
                                 {isSignatureEnabled && preparedSig?.user?.signature_path ? (
                                     <>
                                         <div className={`h-10 flex items-center justify-center mb-1 ${!isPreparedPnpki ? 'no-print print:hidden' : ''}`}>
@@ -168,10 +168,10 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                 ) : (
                                     <div className="h-6" />
                                 )}
-                                <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
+                                <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-normal break-words max-w-full">
                                     {preparedSig?.user?.name || ppmp?.creator?.name || preparedSig.signer_name}
                                 </div>
-                                <div className="text-xs text-slate-600 font-medium">
+                                <div className="text-xs text-slate-600 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
                                     {preparedSig?.user?.designation || ppmp?.creator?.designation || preparedSig.signer_designation || 'Project End-User / In-Charge'}
                                 </div>
                                 {isSignatureEnabled && (
@@ -188,18 +188,18 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                     </div>
                 </div>
 
-                <div className="p-4 flex flex-col justify-between min-h-[140px]">
+                <div className="p-4 flex flex-col justify-between min-h-[140px] min-w-0">
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
                         Submitted By:
                     </div>
 
-                    <div className="text-center my-2">
-                        <div className="inline-flex flex-col items-center">
+                    <div className="text-center my-2 min-w-0">
+                        <div className="inline-flex flex-col items-center max-w-full">
                             <div className="h-10" />
-                            <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
+                            <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-normal break-words max-w-full">
                                 {resolvedHeadName || 'HEAD OF OFFICE'}
                             </div>
-                            <div className="text-xs text-slate-600 font-bold uppercase mt-0.5">
+                            <div className="text-xs text-slate-600 font-bold uppercase mt-0.5 whitespace-normal break-words leading-tight text-center max-w-full px-2">
                                 {resolvedHeadDesignation || 'HEAD OF OFFICE'}
                             </div>
                         </div>
@@ -209,7 +209,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
 
             <div className="grid grid-cols-2 divide-x divide-slate-900">
 
-                <div className="p-4 flex flex-col justify-between min-h-[140px]">
+                <div className="p-4 flex flex-col justify-between min-h-[140px] min-w-0">
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
                         {isTrustFund
                             ? 'Reviewed as to Budgetary Requirement (PACCO):'
@@ -246,7 +246,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                             />
                                         )}
                                     </div>
-                                    <div className="text-xs text-slate-600 font-medium mt-0.5">
+                                    <div className="text-xs text-slate-600 font-medium mt-0.5 whitespace-normal break-words leading-tight text-center max-w-full px-2">
                                         {ppmp?.default_signatories?.pacco_requirement?.position || paccoSig?.user?.designation || paccoSig?.signer_designation || ''}
                                     </div>
                                     {isSignatureEnabled && (
@@ -266,7 +266,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                     <div className="font-bold text-sm uppercase text-slate-700">
                                         {ppmp?.default_signatories?.pacco_requirement?.name || ''}
                                     </div>
-                                    <div className="text-xs text-slate-500 font-medium">
+                                    <div className="text-xs text-slate-500 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
                                         {ppmp?.default_signatories?.pacco_requirement?.position || ''}
                                     </div>
                                     <div className="text-[11px] text-amber-600 font-medium mt-1 no-print print:hidden">
@@ -303,7 +303,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                             />
                                         )}
                                     </div>
-                                    <div className="text-xs text-slate-600 font-medium mt-0.5">
+                                    <div className="text-xs text-slate-600 font-medium mt-0.5 whitespace-normal break-words leading-tight text-center max-w-full px-2">
                                         {ppmp?.default_signatories?.budget_requirement?.position || ''}
                                     </div>
                                     {isSignatureEnabled && (
@@ -323,7 +323,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                     <div className="font-bold text-sm uppercase text-slate-700">
                                         {ppmp?.default_signatories?.budget_requirement?.name || ''}
                                     </div>
-                                    <div className="text-xs text-slate-500 font-medium">
+                                    <div className="text-xs text-slate-500 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
                                         {ppmp?.default_signatories?.budget_requirement?.position || ''}
                                     </div>
                                     <div className="text-[11px] text-amber-600 font-medium mt-1 no-print print:hidden">
@@ -335,15 +335,15 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                     </div>
                 </div>
 
-                <div className="p-4 flex flex-col justify-between min-h-[140px]">
+                <div className="p-4 flex flex-col justify-between min-h-[140px] min-w-0">
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
                         Reviewed by OPPMO - BAC Secretariat:
                     </div>
 
-                    <div className="space-y-3 my-1">
+                    <div className="space-y-3 my-1 min-w-0">
 
                         {oppmoSig ? (
-                            <div className="text-center">
+                            <div className="text-center min-w-0">
                                 {isSignatureEnabled && oppmoHeadSig?.user?.signature_path ? (
                                     <>
                                         <div className={`h-10 flex items-center justify-center mb-1 ${!isOppmoHeadPnpki ? 'no-print print:hidden' : ''}`}>
@@ -358,8 +358,8 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                 ) : (
                                     <div className="h-6" />
                                 )}
-                                <div className="flex items-center justify-center gap-2">
-                                    <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
+                                <div className="flex items-center justify-center gap-2 max-w-full">
+                                    <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-normal break-words">
                                         {bacSecName}
                                     </span>
                                     {isSignatureEnabled && oppmoSig?.user?.signature_path && (
@@ -370,7 +370,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                         />
                                     )}
                                 </div>
-                                <div className="text-[11px] text-slate-600 mt-0.5">
+                                <div className="text-[11px] text-slate-600 mt-0.5 whitespace-normal break-words leading-tight text-center max-w-full px-2">
                                     {bacSecPosition}
                                 </div>
                                 {isSignatureEnabled && (
@@ -385,12 +385,12 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                 )}
                             </div>
                         ) : (
-                            <div className="text-center py-1">
+                            <div className="text-center py-1 min-w-0">
                                 <div className="h-6" />
-                                <div className="font-bold text-sm uppercase text-slate-700">
+                                <div className="font-bold text-sm uppercase text-slate-700 whitespace-normal break-words">
                                     {bacSecName}
                                 </div>
-                                <div className="text-[11px] text-slate-500 font-medium">
+                                <div className="text-[11px] text-slate-500 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
                                     {bacSecPosition}
                                 </div>
                                 <div className="text-[11px] text-amber-600 font-medium mt-0.5 no-print print:hidden">

@@ -1122,7 +1122,7 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                         <div className="mt-6 text-black text-xs font-bold px-2 print-signature-box pdf-avoid-break">
                             <div className="grid grid-cols-4 gap-4 items-start">
 
-                                <div>
+                                <div className="min-w-0 px-1">
                                     <div className="font-extrabold mb-2 text-left">Prepared by:</div>
                                     <div className="text-center flex flex-col items-center justify-end">
                                         {isAppSignatureEnabled && appPreparerSig?.user?.signature_path ? (
@@ -1139,18 +1139,18 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="relative inline-flex items-center justify-center">
-                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
+                                        <div className="relative inline-flex items-center justify-center max-w-full">
+                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
                                                 {preparedByName}
                                             </div>
                                         </div>
-                                        <div className="text-xs font-bold uppercase whitespace-nowrap mt-0.5">
+                                        <div className="text-xs font-bold uppercase whitespace-normal break-words leading-tight text-center mt-0.5 max-w-full px-1">
                                             {preparedByPosition}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div>
+                                <div className="min-w-0 px-1">
                                     <div className="font-extrabold mb-2 text-left">Reviewed by:</div>
                                     <div className="text-center flex flex-col items-center justify-end">
                                         {isAppSignatureEnabled && oppmoHeadSig?.user?.signature_path ? (
@@ -1167,8 +1167,8 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="relative inline-flex items-center justify-center">
-                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
+                                        <div className="relative inline-flex items-center justify-center max-w-full">
+                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
                                                 {reviewedByName}
                                             </div>
                                             {isAppSignatureEnabled && oppmoSig?.user?.signature_path && (
@@ -1179,13 +1179,13 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                                 />
                                             )}
                                         </div>
-                                        <div className="text-xs font-bold uppercase whitespace-nowrap mt-0.5">
+                                        <div className="text-xs font-bold uppercase whitespace-normal break-words leading-tight text-center mt-0.5 max-w-full px-1">
                                             {reviewedByPosition}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div>
+                                <div className="min-w-0 px-1">
                                     <div className="font-extrabold mb-2 text-left">Recommending Approval:</div>
                                     <div className="text-center flex flex-col items-center justify-end">
                                         {isAppSignatureEnabled && displayRecommendingHeadSig?.user?.signature_path ? (
@@ -1202,8 +1202,8 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="relative inline-flex items-center justify-center">
-                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
+                                        <div className="relative inline-flex items-center justify-center max-w-full">
+                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
                                                 {recommendingName}
                                             </div>
                                             {isAppSignatureEnabled && budgetSig?.user?.signature_path && (
@@ -1214,13 +1214,13 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                                 />
                                             )}
                                         </div>
-                                        <div className="text-xs uppercase mt-0.5 font-bold whitespace-nowrap">
+                                        <div className="text-xs uppercase mt-0.5 font-bold whitespace-normal break-words leading-tight text-center max-w-full px-1">
                                             {recommendingPosition}
                                         </div>
                                     </div>
                                 </div>
 
-                                <div>
+                                <div className="min-w-0 px-1">
                                     <div className="font-extrabold mb-2 text-left">
                                         Approved by:
                                     </div>
@@ -1239,10 +1239,10 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
+                                        <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
                                             {approvedByName}
                                         </div>
-                                        <div className="text-xs uppercase mt-0.5 font-bold whitespace-nowrap">
+                                        <div className="text-xs uppercase mt-0.5 font-bold whitespace-normal break-words leading-tight text-center max-w-full px-1">
                                             {approvedByPosition}
                                         </div>
                                     </div>
