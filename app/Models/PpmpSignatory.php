@@ -34,7 +34,10 @@ class PpmpSignatory extends Model
     public static function getActiveSignatories(): \Illuminate\Support\Collection
     {
         if (static::$activeCache === null) {
-            static::$activeCache = static::where('is_active', true)->get();
+            static::$activeCache = static::where('is_active', true)
+                ->orderByDesc('updated_at')
+                ->orderByDesc('id')
+                ->get();
         }
         return static::$activeCache;
     }

@@ -13,7 +13,7 @@ return new class extends Migration
             [
                 'signatory_type' => 'bac_secretariat_infra',
                 'name' => 'Engr. Shiela Mae A. Zapanta, MPA',
-                'position' => 'OPPMO - BAC Secretariat (INFRA)',
+                'position' => 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
                 'is_active' => true,
             ],
             [

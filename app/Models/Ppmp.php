@@ -820,7 +820,7 @@ class Ppmp extends Model
         ];
         $bacInfraEntry = [
             'name' => $bacInfra ? $bacInfra->name : 'Engr. Shiela Mae A. Zapanta, MPA',
-            'position' => $bacInfra ? $bacInfra->position : 'OPPMO - BAC Secretariat (INFRA)',
+            'position' => $bacInfra ? $bacInfra->position : 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
         ];
 
         $appPreparedGoodsEntry = [

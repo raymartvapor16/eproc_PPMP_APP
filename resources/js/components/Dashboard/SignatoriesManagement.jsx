@@ -48,7 +48,7 @@ const SIGNATORY_TYPE_CONFIG = {
         shortLabel: 'BAC Secretariat Review (INFRA)',
         scope: 'PPMP',
         defaultName: 'Engr. Shiela Mae A. Zapanta, MPA',
-        defaultPosition: 'OPPMO - BAC Secretariat (INFRA)',
+        defaultPosition: 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
         color: 'bg-orange-100 text-orange-800 border-orange-200',
     },
     approved_by: {
@@ -89,7 +89,7 @@ const SIGNATORY_TYPE_CONFIG = {
         shortLabel: 'APP Reviewed by (INFRA)',
         scope: 'APP',
         defaultName: 'Engr. Shiela Mae A. Zapanta, MPA',
-        defaultPosition: 'OPPMO - BAC Secretariat (INFRA)',
+        defaultPosition: 'Administrative Officer IV, PMO / Head, BAC Secretariat for Infrastructure Projects',
         color: 'bg-orange-100 text-orange-800 border-orange-200',
     },
     app_recommending: {
