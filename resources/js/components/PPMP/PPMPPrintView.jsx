@@ -420,7 +420,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                     ) : (
                                         <div className="h-6" />
                                     )}
-                                    <div className="font-extrabold text-sm uppercase underline whitespace-normal break-words leading-snug max-w-full">
+                                    <div className="font-extrabold text-sm uppercase underline whitespace-nowrap leading-snug">
                                         {preparedSig?.user?.name || ppmp?.creator?.name || preparedSig?.signer_name || 'NAME'}
                                     </div>
                                     <div className="text-xs font-bold uppercase whitespace-normal break-words leading-tight text-center mt-0.5 max-w-full px-2">
@@ -437,7 +437,7 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                 <div className="font-extrabold text-xs">Submitted By:</div>
                                 <div className="text-center flex flex-col items-center justify-end px-2">
                                     <div className="h-8" />
-                                    <div className="font-extrabold text-sm uppercase underline whitespace-normal break-words leading-snug max-w-full">
+                                    <div className="font-extrabold text-sm uppercase underline whitespace-nowrap leading-snug">
                                         {ppmp?.office_head_name || ppmp?.office?.head?.name || ppmp?.office?.head_name || ppmp?.default_signatories?.submitted_by?.name || ppmp?.default_signatories?.head_of_office?.name || headSig?.user?.name || headSig?.signer_name || 'NAME'}
                                     </div>
                                     <div className="text-xs uppercase font-bold whitespace-normal break-words leading-tight text-center mt-0.5 max-w-full px-2">
@@ -475,8 +475,8 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                             ) : (
                                                 <div className="h-4" />
                                             )}
-                                            <div className="relative inline-flex items-center justify-center max-w-full">
-                                                <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
+                                            <div className="relative inline-flex items-center justify-center">
+                                                <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
                                                     {ppmp?.default_signatories?.pacco_requirement?.name || paccoSig?.user?.name || paccoSig?.signer_name || ''}
                                                 </div>
                                                 {isSignatureEnabled && paccoSig?.user?.signature_path && (
@@ -512,8 +512,8 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                             ) : (
                                                 <div className="h-4" />
                                             )}
-                                            <div className="relative inline-flex items-center justify-center max-w-full">
-                                                <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
+                                            <div className="relative inline-flex items-center justify-center">
+                                                <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
                                                     {ppmp?.default_signatories?.budget_requirement?.name || ''}
                                                 </div>
                                                 {isSignatureEnabled && budgetSig?.user?.signature_path && (
@@ -553,8 +553,8 @@ export const PPMPPrintView = ({ ppmp, onBack }) => {
                                     ) : (
                                         <div className="h-4" />
                                     )}
-                                    <div className="relative inline-flex items-center justify-center max-w-full">
-                                        <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
+                                    <div className="relative inline-flex items-center justify-center">
+                                        <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
                                             {bacSecName}
                                         </div>
                                         {isSignatureEnabled && oppmoSig?.user?.signature_path && (

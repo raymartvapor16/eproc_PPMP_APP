@@ -1139,8 +1139,8 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="relative inline-flex items-center justify-center max-w-full">
-                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
+                                        <div className="relative inline-flex items-center justify-center">
+                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
                                                 {preparedByName}
                                             </div>
                                         </div>
@@ -1167,8 +1167,8 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="relative inline-flex items-center justify-center max-w-full">
-                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
+                                        <div className="relative inline-flex items-center justify-center">
+                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
                                                 {reviewedByName}
                                             </div>
                                             {isAppSignatureEnabled && oppmoSig?.user?.signature_path && (
@@ -1202,8 +1202,8 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="relative inline-flex items-center justify-center max-w-full">
-                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
+                                        <div className="relative inline-flex items-center justify-center">
+                                            <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
                                                 {recommendingName}
                                             </div>
                                             {isAppSignatureEnabled && budgetSig?.user?.signature_path && (
@@ -1239,7 +1239,7 @@ export const APPPrintView = ({ ppmp, user, canEdit = true, onBack, onGenerated }
                                         ) : (
                                             <div className="h-6" />
                                         )}
-                                        <div className="font-extrabold text-sm uppercase underline text-center whitespace-normal break-words leading-snug max-w-full">
+                                        <div className="font-extrabold text-sm uppercase underline text-center whitespace-nowrap leading-snug">
                                             {approvedByName}
                                         </div>
                                         <div className="text-xs uppercase mt-0.5 font-bold whitespace-normal break-words leading-tight text-center max-w-full px-1">

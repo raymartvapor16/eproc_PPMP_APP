@@ -168,7 +168,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                 ) : (
                                     <div className="h-6" />
                                 )}
-                                <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-normal break-words max-w-full">
+                                <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-nowrap">
                                     {preparedSig?.user?.name || ppmp?.creator?.name || preparedSig.signer_name}
                                 </div>
                                 <div className="text-xs text-slate-600 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
@@ -196,7 +196,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                     <div className="text-center my-2 min-w-0">
                         <div className="inline-flex flex-col items-center max-w-full">
                             <div className="h-10" />
-                            <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-normal break-words max-w-full">
+                            <div className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-nowrap">
                                 {resolvedHeadName || 'HEAD OF OFFICE'}
                             </div>
                             <div className="text-xs text-slate-600 font-bold uppercase mt-0.5 whitespace-normal break-words leading-tight text-center max-w-full px-2">
@@ -235,7 +235,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                         <div className="h-6" />
                                     )}
                                     <div className="flex items-center justify-center gap-2">
-                                        <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
+                                        <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-nowrap">
                                             {ppmp?.default_signatories?.pacco_requirement?.name || paccoSig?.user?.name || paccoSig?.signer_name || ''}
                                         </span>
                                         {isSignatureEnabled && paccoSig?.user?.signature_path && (
@@ -263,7 +263,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                             ) : (
                                 <div className="text-center py-1">
                                     <div className="h-6" />
-                                    <div className="font-bold text-sm uppercase text-slate-700">
+                                    <div className="font-bold text-sm uppercase text-slate-700 whitespace-nowrap">
                                         {ppmp?.default_signatories?.pacco_requirement?.name || ''}
                                     </div>
                                     <div className="text-xs text-slate-500 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
@@ -292,7 +292,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                         <div className="h-6" />
                                     )}
                                     <div className="flex items-center justify-center gap-2">
-                                        <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4">
+                                        <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-nowrap">
                                             {ppmp?.default_signatories?.budget_requirement?.name || ''}
                                         </span>
                                         {isSignatureEnabled && budgetSig?.user?.signature_path && (
@@ -320,7 +320,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                             ) : (
                                 <div className="text-center py-1">
                                     <div className="h-6" />
-                                    <div className="font-bold text-sm uppercase text-slate-700">
+                                    <div className="font-bold text-sm uppercase text-slate-700 whitespace-nowrap">
                                         {ppmp?.default_signatories?.budget_requirement?.name || ''}
                                     </div>
                                     <div className="text-xs text-slate-500 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
@@ -359,7 +359,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                                     <div className="h-6" />
                                 )}
                                 <div className="flex items-center justify-center gap-2 max-w-full">
-                                    <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-normal break-words">
+                                    <span className="font-bold text-sm uppercase text-slate-900 underline decoration-slate-400 underline-offset-4 whitespace-nowrap">
                                         {bacSecName}
                                     </span>
                                     {isSignatureEnabled && oppmoSig?.user?.signature_path && (
@@ -387,7 +387,7 @@ export const SignatureSection = ({ ppmp, isPrintMode = false }) => {
                         ) : (
                             <div className="text-center py-1 min-w-0">
                                 <div className="h-6" />
-                                <div className="font-bold text-sm uppercase text-slate-700 whitespace-normal break-words">
+                                <div className="font-bold text-sm uppercase text-slate-700 whitespace-nowrap">
                                     {bacSecName}
                                 </div>
                                 <div className="text-[11px] text-slate-500 font-medium whitespace-normal break-words leading-tight text-center max-w-full px-2 mt-0.5">
